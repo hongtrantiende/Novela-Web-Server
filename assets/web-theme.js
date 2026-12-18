@@ -24,7 +24,7 @@
     const header = document.createElement('header'); header.className = 'service-header';
     const brand = document.createElement('a'); brand.className = 'service-brand'; brand.href = new URL('vue/index.html#/',base); brand.innerHTML = 'Legado<span>Web</span>';
     const nav = document.createElement('nav');
-    const routes = [['Tủ sách','vue/index.html#/'],['Khám phá','vue/index.html#/discovery'],['Nguồn sách','vue/index.html#/bookSource'],['Nguồn RSS','vue/index.html#/rssSource'],['Tải và xuất','vue/index.html#/downloads'],['Gửi sách','uploadBook/index.html'],['Trợ giúp','help/index.html#appHelp']];
+    const routes = [['Giá sách','vue/index.html#/'],['Khám phá','vue/index.html#/discovery'],['Nguồn sách','vue/index.html#/bookSource'],['Nguồn RSS','vue/index.html#/rssSource'],['Tải và xuất','vue/index.html#/downloads'],['Gửi sách','uploadBook/index.html'],['Trợ giúp','help/index.html#appHelp']];
     for (const [label,path] of routes) {
       const a=document.createElement('a');a.href=new URL(path,base);a.dataset.i18n=label;a.textContent=ui.t(label);
       if ((path.startsWith('help/') && location.pathname.includes('/help/')) || (path.startsWith('uploadBook/') && location.pathname.includes('/uploadBook/'))) a.className='active';

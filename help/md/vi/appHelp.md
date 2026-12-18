@@ -10,7 +10,7 @@ Kiểm tra nguồn chỉ là phép thử: kết quả lỗi chưa đủ để k�
 ## Web Service trong mạng LAN
 1. Bật Web Service trong ứng dụng trên điện thoại.
 2. Mở địa chỉ ứng dụng hiển thị bằng browser trên PC trong cùng mạng.
-3. Dùng Tủ sách để đọc sách đã thêm. Dùng Khám phá để chọn nguồn/danh mục hoặc tìm theo tên trong nguồn.
+3. Dùng Giá sách để đọc sách đã thêm. Dùng Khám phá để chọn nguồn/danh mục hoặc tìm theo tên trong nguồn.
 4. Mở chi tiết rồi chọn **Thêm vào kệ** hoặc **Thêm vào kệ và đọc**.
 5. Chờ trạng thái **Đã đồng bộ** trước khi chuyển thiết bị. Browser đọc tới chương 5 thì khi quay lại điện thoại, reader tiếp tục chương 5.
 Web Service cần điện thoại vẫn chạy và có thể kết nối. Request cũ không ghi đè tiến trình mới. Khi mất mạng, giữ tab để thử lại; chưa có hàng đợi offline bền vững sau khi đóng browser. Một số bộ lọc tương tác của nguồn cần chọn trong app. Giao diện web hỗ trợ lưới/danh sách và ghi nhớ lựa chọn trên browser.
@@ -41,7 +41,7 @@ Trong **Tải và xuất**, chọn sách trong tủ và nhập khoảng chương
 
 Trong **Cài đặt → Cài đặt tải**, chọn số chương tải trước (0–100, 0 tắt tải trước trên web) và khoảng nghỉ giữa các chương (0–60000 ms). Số chương dùng chung với cài đặt điện thoại. Khoảng nghỉ chỉ áp dụng cho Web Service, gồm đọc chương chưa có cache, tải trước và tải theo khoảng. Giới hạn riêng của nguồn vẫn áp dụng; một chương nhiều trang có thể cần nhiều yêu cầu HTTP. Chương đã cache không phải đợi giới hạn này.
 
-Trong **Cài đặt → Giao diện**, chọn **E-ink** để dùng đen trắng, chữ tương phản cao, bỏ chuyển động/bóng và tắt cuộn chương liên tục. Dùng nút chương trước/sau hoặc phím mũi tên để đọc. Chế độ này áp dụng cả tủ sách, Discovery, reader, gửi sách và trợ giúp. Làm tươi phần cứng/full refresh vẫn do trình duyệt và thiết bị e-ink quản lý.
+Trong **Cài đặt → Giao diện**, chọn **E-ink** để dùng đen trắng, chữ tương phản cao, bỏ chuyển động/bóng và tắt cuộn chương liên tục. Dùng nút chương trước/sau hoặc phím mũi tên để đọc. Chế độ này áp dụng cả giá sách, Discovery, reader, gửi sách và trợ giúp. Làm tươi phần cứng/full refresh vẫn do trình duyệt và thiết bị e-ink quản lý.
 
 ## Manga, âm thanh và phim trên Web Service
 
@@ -51,4 +51,4 @@ Web hỗ trợ tệp phát trực tiếp và HLS khi trình duyệt hỗ trợ c
 
 ## Tải trước và xuất manga trên web
 
-Tải chương và xuất EPUB hỗ trợ cả truyện văn bản lẫn manga trong tủ sách. Manga có nút Tải / Xuất ở thẻ sách và màn hình đọc. Tải một chương manga sẽ lưu đủ ảnh gốc đã xử lý bằng engine của app; bộ đếm chỉ ghi nhận chương đủ ảnh hợp lệ. Xuất EPUB tải trước các chương/ảnh còn thiếu và báo lỗi nếu thiếu trang. TXT dành cho văn bản; manga dùng EPUB để giữ ảnh. Khám phá dùng hai dropdown Nhóm danh mục và Thể loại; giới thiệu giữ xuống dòng và đoạn văn.
+Tải chương và xuất EPUB hỗ trợ cả truyện văn bản lẫn manga trong giá sách. Manga có nút Tải / Xuất ở thẻ sách và màn hình đọc. Tải một chương manga sẽ lưu đủ ảnh gốc đã xử lý bằng engine của app; bộ đếm chỉ ghi nhận chương đủ ảnh hợp lệ. Xuất EPUB tải trước các chương/ảnh còn thiếu và báo lỗi nếu thiếu trang. TXT dành cho văn bản; manga dùng EPUB để giữ ảnh. Khám phá dùng hai dropdown Nhóm danh mục và Thể loại; giới thiệu giữ xuống dòng và đoạn văn.
