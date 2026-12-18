@@ -17,7 +17,7 @@ require(['marked','markedHighlight','highlight'], (marked, mdhl, hljs) => {
     const revision=++request;renderNav();viewer.textContent=ui.t('Đang tải…');
     const topic=topics.find(t=>t.id===current());
     if(!topic){viewer.textContent=ui.t('Không tải được tài liệu.');return;}
-    document.title=topic.title[ui.language]+' · Legado';
+    document.title=topic.title[ui.language]+' · Novela';
     const url=new URL('md/'+ui.language+'/'+topic.id+'.md',location.href);
     try{
       const response=await fetch(url,{cache:'no-cache'});if(!response.ok)throw Error('document');const text=await response.text();

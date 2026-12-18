@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Legado · Upload</title>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Novela · Upload</title>
 <link rel="stylesheet" href="../assets/web-theme.css"><script src="../assets/web-i18n.js"></script><script src="../assets/web-theme.js"></script>
 <style>.upload-page{max-width:960px;margin:auto;padding:32px clamp(16px,4vw,48px) 56px}.upload-page h1{font-size:28px;margin:0 0 8px}.upload-page p{color:var(--muted)}.drop-zone{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;background:var(--surface);border:1px dashed var(--line);border-radius:16px;padding:44px 20px;margin:28px 0}.drop-zone.dragging{border-color:var(--accent);background:var(--accent-soft)}.drop-zone strong{font-size:18px}.upload-page button{padding:10px 16px;border:var(--border-ui);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit}.upload-page .primary{background:var(--accent);color:var(--surface);border-color:var(--accent)}.upload-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,auto);gap:16px;border-bottom:var(--border-ui);padding:16px 0}.upload-name{overflow-wrap:anywhere}.upload-status{color:var(--muted);text-align:right}.upload-row progress{width:100%;grid-column:1/-1;height:5px}.upload-actions{display:flex;justify-content:flex-end;margin:20px 0}#upload-error{overflow-wrap:anywhere}button:disabled{opacity:.5}</style></head>
 <body><div id="web-service-header"></div><main class="upload-page"><h1 data-i18n="Gửi sách">Gửi sách</h1><p data-i18n="Tệp sách được gửi vào ứng dụng trên điện thoại."></p>
@@ -11,7 +11,7 @@
  const items=[];let running=false,invalid=false;
  function render(){
   list.replaceChildren();document.getElementById('upload-empty').hidden=items.length>0;retry.hidden=!items.some(i=>i.state==='failed');retry.disabled=running;
-  error.textContent=invalid?ui.t('Chỉ hỗ trợ tệp TXT và EPUB.'):'';document.title=ui.t('Gửi sách')+' · Legado';
+  error.textContent=invalid?ui.t('Chỉ hỗ trợ tệp TXT và EPUB.'):'';document.title=ui.t('Gửi sách')+' · Novela';
   for(const item of items){const row=document.createElement('div');row.className='upload-row';const name=document.createElement('span');name.className='upload-name';name.textContent=item.file.name;const status=document.createElement('span');status.className='upload-status';status.textContent=ui.t({queued:'Đang chờ',sending:'Đang gửi…',done:'Đã gửi',failed:'Gửi thất bại'}[item.state]);row.append(name,status);if(item.state==='sending'){const p=document.createElement('progress');p.max=100;p.value=item.progress;row.append(p);}list.append(row);}
  }
  function send(item){return new Promise(resolve=>{
