@@ -18,3 +18,38 @@
 .shelf-list[data-layout=list] .shelf-cover{flex:0 0 84px;width:84px;height:118px}
 }
 .shelf-list[data-layout=list] .shelf-name{min-height:0}
+
+
+.shelf-sheet-backdrop{position:fixed;inset:0;z-index:270;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.36);animation:shelfFadeIn .18s ease}
+.shelf-sheet{width:min(640px,100%);max-height:86vh;display:flex;flex-direction:column;padding:8px 0 calc(16px + env(safe-area-inset-bottom,0px));border-radius:28px 28px 0 0;background:var(--surface);box-shadow:0 -12px 40px rgba(0,0,0,.24);animation:shelfSheetIn .24s cubic-bezier(.2,.8,.2,1)}
+.shelf-sheet-handle{width:36px;height:4px;flex:0 0 auto;margin:4px auto 2px;border-radius:999px;background:var(--border-ui);opacity:.9}
+.shelf-sheet-header{position:relative;display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 56px;flex:0 0 auto}
+.shelf-sheet-header h2{margin:0;font-size:18px;font-weight:600;line-height:1.3;color:var(--ink);text-align:center}
+.shelf-sheet-header-spacer{width:40px;height:40px;flex:0 0 40px}
+.shelf-sheet-icon-btn{position:absolute;top:50%;right:16px;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
+.shelf-sheet-icon-btn.back{left:16px;right:auto}
+.shelf-sheet-icon-btn:hover{background:var(--hover)}
+.shelf-sheet-icon-btn:active{transform:translateY(-50%) scale(.94)}
+.shelf-sheet-icon-btn svg{width:24px;height:24px;fill:currentColor}
+.shelf-sheet-icon-btn:disabled{opacity:.45;cursor:default}
+.shelf-groups-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px;padding:8px 14px 8px;overflow:auto;align-content:start}
+.shelf-group-card{display:flex;align-items:center;justify-content:space-between;min-width:0;min-height:64px;padding:11px 6px 11px 11px;border-radius:12px;background:var(--hover);color:var(--ink)}
+.shelf-group-card-main{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-width:0}
+.shelf-group-card-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.shelf-group-title-btn{display:flex;align-items:flex-start;gap:4px;max-width:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.shelf-group-title-wrap{display:flex;align-items:center;min-width:0;max-width:100%}
+.shelf-group-title{font-size:14.5px;line-height:1.25;font-weight:700;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.shelf-group-edit-icon{display:inline-flex;flex:0 0 auto;margin-top:1px;color:var(--ink);opacity:.8}
+.shelf-group-edit-icon svg{width:13px;height:13px;fill:currentColor}
+.shelf-group-subtitle{font-size:12px;line-height:1.3;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shelf-group-switch{position:relative;flex:0 0 auto;width:44px;height:26px;padding:0;border:0;border-radius:999px;background:var(--hover);background:color-mix(in srgb,var(--accent) 16%,var(--surface));cursor:pointer;transition:background .18s ease}
+.shelf-group-switch-knob{position:absolute;top:4px;left:4px;width:18px;height:18px;border-radius:50%;background:color-mix(in srgb,var(--ink) 55%,var(--surface));transition:transform .18s ease,background .18s ease}
+.shelf-group-switch.on{background:var(--accent)}
+.shelf-group-switch.on .shelf-group-switch-knob{transform:translateX(18px);background:#fff}
+.shelf-group-switch:disabled{cursor:default;opacity:1}
+.shelf-group-switch:disabled:not(.on){opacity:.5}
+.shelf-group-edit{display:flex;flex-direction:column;gap:10px;padding:12px 16px 8px;overflow:auto}
+.shelf-group-edit-label{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.shelf-group-edit-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.shelf-group-edit-actions .shelf-btn{min-height:40px}
+@keyframes shelfSheetIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
