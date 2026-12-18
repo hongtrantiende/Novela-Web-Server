@@ -31,3 +31,12 @@
 .discovery-page .discover-sheet-item:hover{background:var(--hover)}
 .discovery-page .discover-sheet-item.active{outline:2px solid var(--accent);background:var(--surface);color:var(--accent);font-weight:700}
 .discover-sheet-list{gap:8px}
+.discover-layout-card{flex-direction:row;align-items:stretch;gap:10px;padding:0;background:transparent}
+.discovery-page .discover-layout-main{flex:1;min-width:0;min-height:64px;padding:12px 14px;border-radius:18px;background:var(--surface)}
+.discover-layout-icon{width:24px;height:24px;border-radius:0;background:transparent}
+.discover-layout-icon svg{width:22px;height:22px}
+.discover-layout-main>svg{transform:none;fill:var(--ink)}
+.discover-stepper{flex:none;align-items:center;justify-content:center;gap:8px;padding:10px 12px;border-top:0;border-radius:18px;background:var(--surface)}
+.discovery-page .discover-stepper-btn{width:36px;height:36px;min-height:36px;background:var(--page);box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.discover-stepper-value{min-width:18px;font-size:15px;font-weight:600}
+.discovery-page .discover-sheet-item.active{outline:0;background:var(--surface);color:var(--ink);font-weight:700}
