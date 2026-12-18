@@ -1,5 +1,17 @@
-## 3.26.1126.2 · 26/11/2026 · Build 12036
+## 3.26.34.150 · 18/12/2026
 
-- Include all six EPUB reading templates.
-- Fix EPUB pagination and switching templates.
-- Keep Hong dang day/night colors consistent when turning pages.
+- New Web Service built with NanoHTTPD and a Vue interface: Bookshelf, Reader, Discover, Book sources, RSS sources, Downloads and export, Upload books, Help.
+- Two-way reading progress sync between the app and the browser over LAN, keeping the latest position when reopening on the phone.
+- Renamed the web UI brand to Novela, changed Library to Bookshelf, added server address settings and E-ink mode.
+- Added Private Network CORS headers so the web UI hosted on GitHub Pages can connect to the phone web service.
+- Fixed malformed server responses, chapter content loading errors and web reading progress saving.
+
+## 3.26.34.149 · 18/12/2026
+
+- Replaced the legacy web service with the new NanoHTTPD + Vue implementation: bookshelf, reading, book sources, RSS sources and LAN reading progress sync.
+- Updated versionCode for the official release.
+
+## 3.26.34.148 · 16/12/2026
+
+- Read sources.json directly to notify updates for installed sources (compared by bookSourceUrl and content hash, with an Update action in source management and Discover).
+- Localized download error messages and removed community source sharing.
