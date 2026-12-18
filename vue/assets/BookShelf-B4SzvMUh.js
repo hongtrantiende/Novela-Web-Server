@@ -3,7 +3,7 @@ import{t,i as ge,A as E,_ as Z,u as ve,j as _e,g as fe,l as ye,k as ke,m as Ce,n
 import{l as layoutRef}from"./ViewToggle.vue_vue_type_script_setup_true_lang-ZkCQ3GIc.js";
 import{u as Te}from"./loading-7civxPp4.js";
 
-const icon = (paths, cls) => o("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", class: cls || null }, paths.map(d => o("path", { d })));
+const icon = (paths, cls) => o("svg", { viewBox: "0 0 24 24", width: "24", height: "24", fill: "currentColor", "aria-hidden": "true", class: cls || null }, paths.map(d => o("path", { d })));
 const IconSearch = () => icon(["M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"]);
 const IconMore = () => icon(["M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"]);
 const IconList = () => icon(["M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"]);
@@ -413,14 +413,14 @@ const Component = G({
         o("div", { class: "shelf-actions" }, [
           o("button", {
             type: "button",
-            class: ["shelf-icon-btn", searchOpen.value ? "active" : ""],
+            class: le(["shelf-icon-btn", searchOpen.value ? "active" : ""]),
             "aria-label": t("Tìm trong giá sách"),
             title: t("Tìm trong giá sách"),
             onClick: () => { searchOpen.value = !searchOpen.value; menuOpen.value = false; }
           }, [IconSearch()]),
           o("button", {
             type: "button",
-            class: ["shelf-icon-btn", menuOpen.value ? "active" : ""],
+            class: le(["shelf-icon-btn", menuOpen.value ? "active" : ""]),
             "aria-label": t("Tùy chọn"),
             title: t("Tùy chọn"),
             onClick: event => { event.stopPropagation(); menuOpen.value = !menuOpen.value; searchOpen.value = false; }
@@ -430,7 +430,7 @@ const Component = G({
     }
 
     function renderSearch() {
-      return o("div", { class: ["shelf-search-wrap", searchOpen.value ? "open" : ""] }, [
+      return o("div", { class: le(["shelf-search-wrap", searchOpen.value ? "open" : ""]) }, [
         o("div", { class: "shelf-search-box" }, [
           IconSearch(),
           o("input", {
@@ -456,7 +456,7 @@ const Component = G({
           key: group.id,
           type: "button",
           role: "tab",
-          class: ["shelf-chip", activeTab.value === group.id ? "active" : ""],
+          class: le(["shelf-chip", activeTab.value === group.id ? "active" : ""]),
           "aria-selected": activeTab.value === group.id ? "true" : "false",
           onClick: () => { activeTab.value = group.id; selected.value = []; }
         }, t(group.label)))),
@@ -479,7 +479,7 @@ const Component = G({
         : `${ge(book.lastCheckTime)}`;
       return o("article", {
         key: book.bookUrl,
-        class: ["shelf-book", selectedNow ? "selected" : ""],
+        class: le(["shelf-book", selectedNow ? "selected" : ""]),
         onClick: () => openBook(book)
       }, [
         selectMode.value ? o("input", {
@@ -576,13 +576,13 @@ const Component = G({
           o("h2", null, t("Cài đặt bố cục")),
           o("p", { class: "shelf-modal-label" }, t("Chế độ xem")),
           o("div", { class: "shelf-option-row" }, [
-            o("button", { type: "button", class: ["shelf-option", currentLayout.value === "list" ? "active" : ""], onClick: () => setLayout("list") }, [IconList(), o("span", null, t("Danh sách"))]),
-            o("button", { type: "button", class: ["shelf-option", currentLayout.value === "grid" ? "active" : ""], onClick: () => setLayout("grid") }, [IconGrid(), o("span", null, t("Lưới"))])
+            o("button", { type: "button", class: le(["shelf-option", currentLayout.value === "list" ? "active" : ""]), onClick: () => setLayout("list") }, [IconList(), o("span", null, t("Danh sách"))]),
+            o("button", { type: "button", class: le(["shelf-option", currentLayout.value === "grid" ? "active" : ""]), onClick: () => setLayout("grid") }, [IconGrid(), o("span", null, t("Lưới"))])
           ]),
           o("p", { class: "shelf-modal-label" }, t("Mật độ hiển thị")),
           o("div", { class: "shelf-option-row" }, [
-            o("button", { type: "button", class: ["shelf-option", density.value === "normal" ? "active" : ""], onClick: () => setDensity("normal") }, t("Tiêu chuẩn")),
-            o("button", { type: "button", class: ["shelf-option", density.value === "compact" ? "active" : ""], onClick: () => setDensity("compact") }, t("Gọn"))
+            o("button", { type: "button", class: le(["shelf-option", density.value === "normal" ? "active" : ""]), onClick: () => setDensity("normal") }, t("Tiêu chuẩn")),
+            o("button", { type: "button", class: le(["shelf-option", density.value === "compact" ? "active" : ""]), onClick: () => setDensity("compact") }, t("Gọn"))
           ]),
           o("div", { class: "shelf-modal-actions" }, [
             o("button", { type: "button", class: "shelf-btn primary", onClick: closeModal }, t("Xong"))

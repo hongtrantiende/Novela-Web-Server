@@ -1,8 +1,8 @@
-import{d as _e,_ as be,o as u,b as i,u as e,e as o,j as O,t as l,h as se,k as ne,g as v,n as ke,F as H,f as W,r as f,I as xe,c as V,x as J,y as Ce,s as Te,m as Be,A as ge,af as Ke}from"./vendor-BCnaHJBO.js";
+import{d as _e,_ as be,o as u,b as i,u as e,e as o,j as O,t as l,h as se,k as ne,g as v,n as ke,F as H,f as W,r as f,I as xe,c as V,x as J,y as Ce,s as Te,m as Be,A as ge,af as Ke,z as le}from"./vendor-BCnaHJBO.js";
 import{t,_ as $e,l as Y,g as Ue}from"./index-BXNDThpy.js";
 import{g as loadBooksApi,a as loadSourcesApi,b as loadCategoriesApi,c as coverUrl}from"./discovery-6xBu_wlg.js";
 
-const icon = (paths, cls) => o("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", class: cls || null }, paths.map(d => o("path", { d })));
+const icon = (paths, cls) => o("svg", { viewBox: "0 0 24 24", width: "24", height: "24", fill: "currentColor", "aria-hidden": "true", class: cls || null }, paths.map(d => o("path", { d })));
 const IconSearch = () => icon(["M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"]);
 const IconSwap = () => icon(["M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"]);
 const IconMore = () => icon(["M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"]);
@@ -201,7 +201,7 @@ const Component = _e({
     function actionButton(label, iconFn, active, handler, extraClass) {
       return o("button", {
         type: "button",
-        class: ["discover-icon-button", extraClass || "", active ? "active" : ""],
+        class: le(["discover-icon-button", extraClass || "", active ? "active" : ""]),
         "aria-label": label,
         "aria-pressed": active ? "true" : null,
         title: label,
@@ -215,7 +215,7 @@ const Component = _e({
     function textButton(label, iconFn, attrs) {
       return o("button", {
         type: "button",
-        class: ["discover-btn", attrs && attrs.class ? attrs.class : ""],
+        class: le(["discover-btn", attrs && attrs.class ? attrs.class : ""]),
         ...attrs,
         onClick: attrs && attrs.onClick
       }, [iconFn(), o("span", null, label)]);
@@ -223,7 +223,7 @@ const Component = _e({
 
     function renderSearchBar() {
       const isContent = viewMode.value === "content";
-      return o("div", { class: ["discover-searchbar-wrap", searchOpen.value ? "open" : ""] }, [
+      return o("div", { class: le(["discover-searchbar-wrap", searchOpen.value ? "open" : ""]) }, [
         o("form", {
           class: "discover-searchbar",
           onSubmit: event => {
@@ -250,14 +250,14 @@ const Component = _e({
 
     function renderMenu() {
       return o("div", {
-        class: ["discover-menu", menuOpen.value ? "open" : ""],
+        class: le(["discover-menu", menuOpen.value ? "open" : ""]),
         role: "menu",
         onClick: event => event.stopPropagation()
       }, groupOptions.value.map(option => o("button", {
         key: option.value || "all",
         type: "button",
         role: "menuitem",
-        class: ["discover-menu-item", selectedGroup.value === option.value ? "active" : ""],
+        class: le(["discover-menu-item", selectedGroup.value === option.value ? "active" : ""]),
         onClick: () => {
           selectedGroup.value = option.value;
           menuOpen.value = false;
