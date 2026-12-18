@@ -83,6 +83,7 @@ const Component = _e({
     const viewMode = f("sources");
     const contentFromShow = f(false);
     const selectedSourceId = f("");
+    const expandedSourceId = f("");
     const categories = f([]);
     const selectedCategoryId = f("");
     const queryInput = f("");
@@ -240,6 +241,28 @@ const Component = _e({
       loadCategories(asContent);
     }
 
+    function toggleSourceInline(source) {
+      if (expandedSourceId.value === source.id) {
+        expandedSourceId.value = "";
+        return;
+      }
+      expandedSourceId.value = source.id;
+      selectedSourceId.value = source.id;
+      queryInput.value = "";
+      activeQuery.value = "";
+      searchOpen.value = false;
+      menuOpen.value = false;
+      sheet.value = "";
+      sheetQuery.value = "";
+      categories.value = [];
+      selectedCategoryId.value = "";
+      books.value = [];
+      page.value = 1;
+      hasMore.value = false;
+      booksError.value = "";
+      loadCategories(false);
+    }
+
     function chooseCategoryShow(item) {
       selectedCategoryId.value = item.id;
       activeQuery.value = "";
@@ -258,6 +281,7 @@ const Component = _e({
 
     function backToSources() {
       contentFromShow.value = false;
+      expandedSourceId.value = "";
       viewMode.value = "sources";
       searchOpen.value = false;
       menuOpen.value = false;
@@ -433,16 +457,64 @@ const Component = _e({
         ]);
       }
       return o("section", { class: "discover-source-list", "aria-label": t("Chọn nguồn truyện") },
-        filteredSources.value.map(source => o("button", {
-          key: source.id,
-          type: "button",
-          class: "discover-source-row",
-          onClick: () => openSource(source, "categories")
-        }, [
-          o("span", { class: "discover-source-name" }, source.name),
-          IconChevron()
-        ]))
+        filteredSources.value.map(source => {
+          const expanded = expandedSourceId.value === source.id;
+          return o("div", { key: source.id, class: le(["discover-source-item", expanded ? "expanded" : ""]) }, [
+            o("button", {
+              type: "button",
+              class: le(["discover-source-row", expanded ? "expanded" : ""]),
+              "aria-expanded": expanded ? "true" : "false",
+              onClick: () => toggleSourceInline(source)
+            }, [
+              o("span", { class: "discover-source-name" }, source.name),
+              IconChevron()
+            ]),
+            expanded ? renderInlineCategories() : false
+          ]);
+        })
       );
+    }
+
+    function renderInlineCategories() {
+      if (loadingCategories.value) {
+        return o("div", { class: "discover-source-categories" }, [
+          o("p", { class: "muted discover-inline-status" }, t("Đang tải danh mục…"))
+        ]);
+      }
+      if (booksError.value) {
+        return o("div", { class: "discover-source-categories", role: "alert" }, [
+          o("p", { class: "muted discover-inline-status" }, booksError.value),
+          textButton(t("Thử lại"), IconRefresh, { onClick: () => loadCategories(false) })
+        ]);
+      }
+      const items = categories.value.filter(item => item && (item.id || item.title));
+      const rows = computeKindRows(items, 6);
+      if (!rows.length) {
+        return o("div", { class: "discover-source-categories" }, [
+          textButton(t("Thử lại"), IconRefresh, { onClick: () => loadCategories(false) })
+        ]);
+      }
+      return o("div", { class: "discover-source-categories" }, [
+        o("div", { class: "discover-kind-rows explore-kind-rows" }, rows.map((row, rowIndex) => o("div", { key: "row" + rowIndex, class: "discover-kind-row explore-kind-row" },
+          row.map((cell, cellIndex) => {
+            const item = cell.item;
+            const active = item.id === selectedCategoryId.value && !activeQuery.value;
+            const attrs = {
+              key: item.id || ("kind" + rowIndex + "-" + cellIndex),
+              type: "button",
+              class: le(["discover-kind-chip", "explore-kind-chip", active ? "active" : "", item.available ? "" : "static"]),
+              style: { gridColumn: `span ${cell.span}` },
+              title: item.title || ""
+            };
+            if (item.available && item.id) {
+              attrs.onClick = () => chooseCategoryShow(item);
+            } else {
+              attrs.disabled = true;
+            }
+            return o("button", attrs, item.title || "");
+          })
+        )))
+      ]);
     }
 
     function renderCategories() {
@@ -744,7 +816,7 @@ const Component = _e({
           o("div", { class: "explore-show-head" }, [
             actionButton(t("Quay lại danh mục"), IconBack, false, () => {
               contentFromShow.value = false;
-              viewMode.value = "categories";
+              viewMode.value = "sources";
               try {
                 window.scrollTo(0, 0);
               } catch (error) {}

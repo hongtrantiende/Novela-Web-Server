@@ -115,3 +115,11 @@
 .explore-show-title{margin:6px 4px 18px;font-size:clamp(28px,8vw,42px);line-height:1.2;font-weight:400;letter-spacing:-.5px;color:var(--ink);overflow-wrap:anywhere}
 .explore-show-content .discover-tabs-row{display:none}
 @media (max-width:620px){.discovery-page .explore-kind-chip{min-height:46px;font-size:13px;padding:8px}.discovery-page .explore-source-card{padding:14px 18px;min-height:58px;font-size:17px}.explore-show-title{margin:4px 2px 16px}.explore-badge{width:36px;height:36px;font-size:14px}}
+
+.discover-source-item{display:flex;flex-direction:column;gap:10px;min-width:0}
+.discover-source-row.expanded,.discover-source-row.expanded:hover{border-color:var(--accent)}
+.discover-source-row.expanded .discover-chevron,.discover-source-row.expanded:hover .discover-chevron{transform:rotate(90deg)}
+.discover-source-categories{padding:0 2px 4px;min-width:0}
+.discover-source-categories .explore-kind-rows{margin-top:0}
+.discover-inline-status{margin:0;padding:4px 2px;text-align:left}
+.discovery-page .explore-kind-chip.active{background:var(--accent);color:var(--surface)}
