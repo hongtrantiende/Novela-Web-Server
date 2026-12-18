@@ -1,1 +1,683 @@
-import{d as G,o as u,b as h,e as o,F as Q,f as Y,z as le,$ as A,n as D,u as e,t as n,g as b,r as y,w as j,aj as re,m as ie,j as w,h as N,k as ce,i as K,x as ue,v as q,A as F,y as de,c as V,ak as he,C as H,s as pe,af as me}from"./vendor-BCnaHJBO.js";import{t,i as ge,A as E,_ as Z,u as ve,j as _e,g as fe,l as ye,k as ke,m as Ce,n as X,v as be}from"./index-BXNDThpy.js";import{_ as Se,l as Be}from"./ViewToggle.vue_vue_type_script_setup_true_lang-ZkCQ3GIc.js";import{u as Te}from"./loading-7civxPp4.js";const $e={class:"books-wrapper"},xe=["aria-label","onClick","onKeydown"],we={class:"cover-img"},Ie=["src","onErrorOnce"],Ue={class:"info"},Le={class:"name"},Re={class:"sub"},Me={class:"author"},Ne={class:"update-info"},Ke={class:"size"},Ve={class:"date"},Ee={class:"dur-chapter"},Pe={class:"last-chapter"},We=["onClick"],Oe=G({__name:"BookItems",props:{books:{},layout:{},canManage:{type:Boolean}},emits:["bookClick","manage"],setup(S,{emit:k}){const B=k,g=v=>B("bookClick",v),I=({bookUrl:v})=>E.getBookCoverUrl(v),d=(v,_)=>{const l=v.target;l.onerror=()=>{l.style.visibility="hidden"},l.src=E.getBookCoverUrl(_.bookUrl)};return(v,_)=>(u(),h("div",$e,[o("div",{class:le(["wrapper",S.layout])},[(u(!0),h(Q,null,Y(S.books,l=>(u(),h("article",{class:"book",key:l.bookUrl},[o("div",{class:"book-main",role:"button",tabindex:"0","aria-label":`${e(t)("Đọc")} ${l.name}`,onClick:p=>g(l),onKeydown:[A(D(p=>g(l),["prevent"]),["enter"]),A(D(p=>g(l),["prevent"]),["space"])]},[o("div",we,[(u(),h("img",{class:"cover",src:I(l),key:l.coverUrl,onErrorOnce:p=>d(p,l),alt:"",loading:"lazy"},null,40,Ie))]),o("div",Ue,[o("div",Le,n(l.name),1),o("div",Re,[o("div",Me,n(l.author),1),o("div",Ne,[_[0]||(_[0]=o("div",{class:"dot"},"•",-1)),o("div",Ke,n(l.totalChapterNum)+" "+n(e(t)("chương")),1),_[1]||(_[1]=o("div",{class:"dot"},"•",-1)),o("div",Ve,n(e(ge)(l.lastCheckTime)),1)])]),o("div",Ee,n(e(t)("Đã đọc"))+": "+n(l.durChapterTitle),1),o("div",Pe,n(e(t)("Mới nhất"))+": "+n(l.latestChapterTitle),1)])],40,xe),S.canManage&&l.type&72?(u(),h("button",{key:0,type:"button",class:"book-transfer-action",onClick:p=>B("manage",l)},n(e(t)("Tải / Xuất")),9,We)):b("",!0)]))),128))],2)]))}}),ze=Z(Oe,[["__scopeId","data-v-ce02206e"]]),Ae={class:"page-heading"},De={class:"book-count"},je={class:"muted"},qe=["disabled"],Fe={class:"library-toolbar"},He={class:"library-search"},Xe=["aria-label","placeholder"],Je={class:"library-filters"},Ge=["aria-label"],Qe={value:"device"},Ye={value:"name"},Ze={value:"read"},et={value:"updated"},tt={key:0},ot=["aria-label"],st={value:""},at=["value"],nt={key:2,class:"muted"},lt={class:"library-secondary"},rt=["disabled"],it={key:0,class:"empty-state",role:"status"},ct={key:1,class:"empty-state",role:"alert"},ut={key:2,class:"empty-state"},J="legado_web_shelf_sort_v1",dt=G({__name:"BookShelf",setup(S){const k=!!fe(),B=s=>W.push({name:"downloads",query:{bookUrl:s.bookUrl}}),g=ve(),I=s=>{try{s!==void 0&&g.setConfig(s)}catch{H.info(t("Không đọc được cấu hình giao diện"))}},d=y({name:t("Chưa có lịch sử đọc"),author:"",bookUrl:"",chapterIndex:0,chapterPos:0,isSeachBook:!1}),v=y(),{loadingWrapper:_}=Te(v,t("Đang tải thông tin sách")),l=V(()=>g.shelf),p=y(""),m=y(""),ee=["device","name","read","updated"],f=y("device");j(f,s=>{try{localStorage.setItem(J,s)}catch{}});const P=s=>s.origin==="loc_book"||s.type&256?"local:":s.origin?"source:"+s.origin:"",U=V(()=>{const s=new Map;for(const a of l.value){const r=P(a);r==="local:"?s.set(r,t("Sách cục bộ")):r&&a.originName&&s.set(r,a.originName)}return[...s].sort((a,r)=>a[1].localeCompare(r[1],"vi"))});j(U,s=>{m.value&&!s.some(([a])=>a===m.value)&&(m.value="")});const T=V(()=>{const s=p.value.trim().toLocaleLowerCase("vi"),a=l.value.filter(r=>(!m.value||P(r)===m.value)&&(!s||`${r.name} ${r.author}`.toLocaleLowerCase("vi").includes(s)));return f.value==="name"&&a.sort((r,c)=>r.name.localeCompare(c.name,"vi",{numeric:!0})),f.value==="read"&&a.sort((r,c)=>(c.durChapterTime||0)-(r.durChapterTime||0)),f.value==="updated"&&a.sort((r,c)=>(c.latestChapterTime||0)-(r.latestChapterTime||0)),a}),$=y(!0),L=y(!1),x=_e(),{connectType:te,newConnect:oe}=re(x),se=()=>{he.prompt(t("Nhập địa chỉ máy chủ (ví dụ: http://127.0.0.1:9527 hoặc địa chỉ truy cập từ xa)"),t("Thông báo"),{confirmButtonText:t("Xác nhận"),cancelButtonText:t("Hủy"),inputPlaceholder:ye,inputValidator:s=>be(s),inputErrorMessage:t("Định dạng không hợp lệ"),beforeClose:(s,a,r)=>{if(s==="confirm"){x.setNewConnect(!0),a.confirmButtonLoading=!0,a.confirmButtonText=t("Đang kiểm tra…");const c=new URL(a.inputValue).toString();E.getReadConfig(c).then(function(i){x.setNewConnect(!1),I(i),a.confirmButtonLoading=!1,ke(...Ce(c)),c===location.origin?localStorage.removeItem(X):localStorage.setItem(X,c),g.loadBookShelf(),r()}).catch(function(i){throw x.setNewConnect(!1),a.confirmButtonLoading=!1,a.confirmButtonText=t("Xác nhận"),i})}else r()}})},W=me(),ae=s=>{const{bookUrl:a,name:r,author:c,durChapterIndex:i=0,durChapterPos:C=0}=s;O(a,r,c,i,C,!1)},O=(s,a,r,c,i,C=!1,ne=!1)=>{var z;if(a!==t("Chưa có lịch sử đọc")){if(ne&&l.value.every(M=>M.bookUrl!==s)){H.info(t("Sách này không còn trong giá sách"));return}sessionStorage.setItem("bookUrl",s),sessionStorage.setItem("bookName",a),sessionStorage.setItem("bookAuthor",r),sessionStorage.setItem("chapterIndex",String(c)),sessionStorage.setItem("chapterPos",String(i)),sessionStorage.setItem("isSeachBook",String(C)),d.value={name:a,author:r,bookUrl:s,chapterIndex:c,chapterPos:i,isSeachBook:C},localStorage.setItem("readingRecent",JSON.stringify(d.value)),W.push({path:!k&&(((z=l.value.find(M=>M.bookUrl===s))==null?void 0:z.type)||8)&100?"/media":"/chapter",query:{bookUrl:s}})}},R=async()=>{$.value=!0,L.value=!1;try{await g.loadWebConfig(),await g.saveBookProgress(),await g.loadBookShelf()}catch{L.value=!0}finally{$.value=!1}};return ie(()=>{const s=localStorage.getItem("readingRecent");s!=null&&(d.value=JSON.parse(s),typeof d.value.chapterIndex>"u"&&(d.value.chapterIndex=0)),_(R())}),(s,a)=>{const r=pe("router-link"),c=ze;return u(),h("main",{class:"library-page",ref_key:"shelfWrapper",ref:v},[o("div",Ae,[o("div",null,[o("h1",null,[w(n(e(t)("Giá sách"))+" ",1),o("span",De,n(e(l).length),1)]),o("p",je,n(e(t)("Những câu chuyện đang chờ bạn tiếp tục.")),1)]),o("button",{type:"button",disabled:e($),onClick:R},n(e(t)("Làm mới")),9,qe)]),o("div",Fe,[o("label",He,[a[5]||(a[5]=o("svg",{viewBox:"0 0 20 20","aria-hidden":"true"},[o("circle",{cx:"8.5",cy:"8.5",r:"5.5"}),o("path",{d:"m13 13 4 4"})],-1)),N(o("input",{"onUpdate:modelValue":a[0]||(a[0]=i=>K(p)?p.value=i:null),type:"search","aria-label":e(t)("Tìm trong giá sách"),placeholder:e(t)("Tìm tên sách, tác giả…")},null,8,Xe),[[ce,e(p)]])]),ue(Se)]),b("",!0),o("div",lt,[e(d).bookUrl?(u(),h("button",{key:0,type:"button",class:"recent-reading",onClick:a[4]||(a[4]=i=>O(e(d).bookUrl,e(d).name,e(d).author,e(d).chapterIndex,e(d).chapterPos,e(d).isSeachBook,!0))},[o("span",null,n(e(t)("Đọc tiếp")),1),o("strong",null,n(e(d).name),1)])):b("",!0),o("button",{type:"button",class:"text-button connection-button",disabled:e(oe),onClick:se},n(e(te)==="danger"?e(t)("Kết nối gián đoạn"):e(t)("Kết nối")),9,rt)]),e($)&&!e(l).length?(u(),h("div",it,n(e(t)("Đang mở thư viện…")),1)):e(L)?(u(),h("div",ct,[o("h2",null,n(e(t)("Chưa kết nối được với thư viện")),1),o("p",null,n(e(t)("Kiểm tra dịch vụ Web trên điện thoại rồi thử lại.")),1),o("button",{type:"button",onClick:R},n(e(t)("Thử lại")),1)])):e(T).length?(u(),F(c,{key:3,books:e(T),layout:e(Be),"can-manage":!k,onManage:B,onBookClick:ae},null,8,["books","layout","can-manage"])):(u(),h("div",ut,[o("h2",null,n(e(p)||e(m)?e(t)("Không tìm thấy sách"):e(t)("Giá sách đang trống")),1),o("p",null,n(e(p)||e(m)?e(t)("Thử một tên sách hoặc tác giả khác."):e(t)("Thêm sách trong ứng dụng để đọc tại đây.")),1),k?b("",!0):(u(),F(r,{key:0,to:"/discovery"},{default:de(()=>[w(n(e(t)("Khám phá")),1)]),_:1}))]))],512)}}}),vt=Z(dt,[["__scopeId","data-v-307c6a87"]]);export{vt as default};
+import{d as G,o as u,b as h,e as o,F as Q,f as Y,z as le,$ as A,n as D,u as e,t as n,g as b,r as y,w as j,aj as re,m as ie,j as w,h as N,k as ce,i as K,x as ue,v as q,A as F,y as de,c as V,ak as he,C as H,s as pe,af as me}from"./vendor-BCnaHJBO.js";
+import{t,i as ge,A as E,_ as Z,u as ve,j as _e,g as fe,l as ye,k as ke,m as Ce,n as X,v as be,a as http}from"./index-BXNDThpy.js";
+import{l as layoutRef}from"./ViewToggle.vue_vue_type_script_setup_true_lang-ZkCQ3GIc.js";
+import{u as Te}from"./loading-7civxPp4.js";
+
+const icon = (paths, cls) => o("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", class: cls || null }, paths.map(d => o("path", { d })));
+const IconSearch = () => icon(["M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"]);
+const IconMore = () => icon(["M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"]);
+const IconList = () => icon(["M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"]);
+const IconGrid = () => icon(["M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"]);
+const IconWifi = () => icon(["M12 21l3.6-3.6c-1-.9-2.2-1.4-3.6-1.4s-2.6.5-3.6 1.4L12 21zm0-6c2.2 0 4.2.9 5.7 2.3l2.1-2.1C17.6 13.2 14.9 12 12 12s-5.6 1.2-7.8 3.2l2.1 2.1C7.8 15.9 9.8 15 12 15zm0-6c3.6 0 6.9 1.5 9.2 3.9l2.1-2.1C20.2 7.6 16.3 6 12 6S3.8 7.6.7 10.8l2.1 2.1C5.1 10.5 8.4 9 12 9z"]);
+const IconImport = () => icon(["M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 10h-3v3h-2v-3H8v-2h3V8h2v3h3v2z"]);
+const IconRefresh = () => icon(["M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"]);
+const IconLayout = () => icon(["M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"]);
+const IconGroups = () => icon(["M3 5h18v2H3zm0 6h18v2H3zm0 6h18v2H3z"]);
+const IconLink = () => icon(["M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"]);
+const IconSelect = () => icon(["M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"]);
+const IconShelf = () => icon(["M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"]);
+const IconClose = () => icon(["M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"]);
+const IconDelete = () => icon(["M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"]);
+
+const GROUPS_KEY = "legado_shelf_groups_v1";
+const DENSITY_KEY = "legado_shelf_density_v1";
+const ALL_GROUPS = [
+  { id: "all", label: "Đang đọc" },
+  { id: "text", label: "Tiểu thuyết" },
+  { id: "image", label: "Truyện tranh" },
+  { id: "done", label: "Đã xong" }
+];
+
+function readVisibleGroups() {
+  try {
+    const raw = localStorage.getItem(GROUPS_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) return new Set(arr.filter(id => id === "text" || id === "image" || id === "done"));
+    }
+  } catch (error) {}
+  return new Set(["text", "image", "done"]);
+}
+
+const Component = G({
+  __name: "BookShelf",
+  setup() {
+    const isWeb = !!fe();
+    const router = me();
+    const configStore = ve();
+    const connStore = _e();
+    const { connectType, newConnect } = re(connStore);
+    const shelfWrapper = y();
+    const { loadingWrapper } = Te(shelfWrapper, t("Đang tải thông tin sách"));
+    const shelf = V(() => configStore.shelf || []);
+    const ready = y(false);
+    const failed = y(false);
+    const searchOpen = y(false);
+    const searchQuery = y("");
+    const menuOpen = y(false);
+    const activeTab = y("all");
+    const visibleGroups = y(readVisibleGroups());
+    const density = y(localStorage.getItem(DENSITY_KEY) === "compact" ? "compact" : "normal");
+    const modal = y("");
+    const urlInput = y("");
+    const busy = y("");
+    const selectMode = y(false);
+    const selected = y([]);
+    const urlError = y("");
+    const buttonBusy = y(false);
+
+    const filteredBooks = V(() => {
+      const keyword = searchQuery.value.trim().toLocaleLowerCase("vi");
+      return shelf.value.filter(book => {
+        if (!matchesTab(book, activeTab.value)) return false;
+        if (!keyword) return true;
+        return `${book.name || ""} ${book.author || ""}`.toLocaleLowerCase("vi").includes(keyword);
+      });
+    });
+    const visibleTabs = V(() => ALL_GROUPS.filter(group => group.id === "all" || visibleGroups.value.has(group.id)));
+    const currentLayout = V(() => layoutRef.value === "list" ? "list" : "grid");
+
+    function matchesTab(book, tab) {
+      const type = Number(book.type || 0);
+      if (tab === "all") return true;
+      if (tab === "text") return (type & 64) === 0;
+      if (tab === "image") return (type & 64) !== 0;
+      if (tab === "done") {
+        const total = Number(book.totalChapterNum || 0);
+        return total > 0 && Number(book.durChapterIndex || 0) >= total - 1;
+      }
+      return true;
+    }
+
+    function toast(message, type) {
+      try {
+        const fn = (H && (H[type || "info"] || H.info)) || null;
+        if (fn) fn.call(H, message);
+        else console.log(message);
+      } catch (error) {
+        console.log(message);
+      }
+    }
+
+    function coverUrl(book) {
+      try {
+        return E.getBookCoverUrl(book.bookUrl);
+      } catch (error) {
+        return "";
+      }
+    }
+
+    function bookKindTags(book) {
+      const raw = String(book.kind || "");
+      const parts = raw.split(/[,;\uFF0C\uFF1B]+/).map(item => item.trim()).filter(Boolean);
+      const tags = [];
+      if (book.totalChapterNum) tags.push(`${book.totalChapterNum} ${t("chương")}`);
+      for (const part of parts) {
+        if (!tags.includes(part)) tags.push(part);
+        if (tags.length >= 5) break;
+      }
+      return tags;
+    }
+
+    function openBook(book) {
+      if (selectMode.value) {
+        toggleSelect(book.bookUrl);
+        return;
+      }
+      const { bookUrl, name, author, durChapterIndex = 0, durChapterPos = 0 } = book;
+      if (name !== t("Chưa có lịch sử đọc")) {
+        sessionStorage.setItem("bookUrl", bookUrl);
+        sessionStorage.setItem("bookName", name || "");
+        sessionStorage.setItem("bookAuthor", author || "");
+        sessionStorage.setItem("chapterIndex", String(durChapterIndex));
+        sessionStorage.setItem("chapterPos", String(durChapterPos));
+        sessionStorage.setItem("isSeachBook", "false");
+        const recent = { name: name || "", author: author || "", bookUrl, chapterIndex: durChapterIndex, chapterPos: durChapterPos, isSeachBook: false };
+        localStorage.setItem("readingRecent", JSON.stringify(recent));
+        const path = !isWeb && (Number(book.type || 8) & 100) ? "/media" : "/chapter";
+        router.push({ path, query: { bookUrl } });
+      }
+    }
+
+    async function reload() {
+      ready.value = false;
+      failed.value = false;
+      try {
+        await configStore.loadWebConfig();
+        await configStore.saveBookProgress();
+        await configStore.loadBookShelf();
+      } catch (error) {
+        failed.value = true;
+      } finally {
+        ready.value = true;
+      }
+    }
+
+    function refreshShelf() {
+      reload();
+    }
+
+    function promptConnect() {
+      menuOpen.value = false;
+      he.prompt(
+        t("Nhập địa chỉ máy chủ (ví dụ: http://127.0.0.1:9527 hoặc địa chỉ truy cập từ xa)"),
+        t("Thông báo"),
+        {
+          confirmButtonText: t("Xác nhận"),
+          cancelButtonText: t("Hủy"),
+          inputPlaceholder: ye,
+          inputValidator: value => be(value),
+          inputErrorMessage: t("Định dạng không hợp lệ"),
+          beforeClose: (action, instance, done) => {
+            if (action === "confirm") {
+              connStore.setNewConnect(true);
+              instance.confirmButtonLoading = true;
+              instance.confirmButtonText = t("Đang kiểm tra…");
+              const target = new URL(instance.inputValue).toString();
+              E.getReadConfig(target)
+                .then(config => {
+                  connStore.setNewConnect(false);
+                  try {
+                    if (config) configStore.setConfig(config);
+                  } catch (error) {}
+                  instance.confirmButtonLoading = false;
+                  ke(...Ce(target));
+                  if (target === location.origin) localStorage.removeItem(X);
+                  else localStorage.setItem(X, target);
+                  configStore.loadBookShelf();
+                  done();
+                })
+                .catch(error => {
+                  connStore.setNewConnect(false);
+                  instance.confirmButtonLoading = false;
+                  instance.confirmButtonText = t("Xác nhận");
+                  throw error;
+                });
+            } else {
+              done();
+            }
+          }
+        }
+      );
+    }
+
+    function chooseImportFile() {
+      menuOpen.value = false;
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = ".txt,.epub,.pdf,.mobi,.azw3,.umd,.zip,.rar";
+      input.onchange = async () => {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        busy.value = `${t("Đang nhập")} ${file.name}`;
+        try {
+          const form = new FormData();
+          form.append("fileData", file, file.name);
+          const response = await http.post("addLocalBook", form, {
+            params: { fileName: file.name },
+            timeout: 180000
+          });
+          if (!response.data || !response.data.isSuccess) {
+            throw new Error((response.data && response.data.errorMsg) || t("Nhập sách thất bại"));
+          }
+          toast(t("Đã nhập sách"));
+          await reload();
+        } catch (error) {
+          toast(error instanceof Error ? error.message : t("Nhập sách thất bại"), "error");
+        } finally {
+          busy.value = "";
+        }
+      };
+      input.click();
+    }
+
+    async function refreshAllChapters() {
+      menuOpen.value = false;
+      const books = shelf.value.slice();
+      if (!books.length) {
+        toast(t("Giá sách đang trống"));
+        return;
+      }
+      buttonBusy.value = true;
+      let ok = 0;
+      let fail = 0;
+      try {
+        for (let index = 0; index < books.length; index++) {
+          const book = books[index];
+          busy.value = `${t("Đang cập nhật chương")} ${index + 1}/${books.length}: ${book.name || ""}`;
+          try {
+            const response = await http.get("refreshToc", { params: { url: book.bookUrl }, timeout: 120000 });
+            if (response.data && response.data.isSuccess) ok++;
+            else fail++;
+          } catch (error) {
+            fail++;
+          }
+        }
+        toast(`${t("Đã cập nhật chương")}: ${ok}${fail ? `, ${t("Lỗi")}: ${fail}` : ""}`);
+        await reload();
+      } finally {
+        busy.value = "";
+        buttonBusy.value = false;
+      }
+    }
+
+    function openModal(name) {
+      menuOpen.value = false;
+      modal.value = name;
+      urlError.value = "";
+      if (name === "url") urlInput.value = "";
+    }
+
+    function closeModal() {
+      if (buttonBusy.value) return;
+      modal.value = "";
+    }
+
+    function setLayout(value) {
+      layoutRef.value = value;
+    }
+
+    function setDensity(value) {
+      density.value = value;
+      try {
+        localStorage.setItem(DENSITY_KEY, value);
+      } catch (error) {}
+    }
+
+    function toggleGroup(id) {
+      const next = new Set(visibleGroups.value);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      visibleGroups.value = next;
+    }
+
+    function saveGroups() {
+      try {
+        localStorage.setItem(GROUPS_KEY, JSON.stringify([...visibleGroups.value]));
+      } catch (error) {}
+      if (activeTab.value !== "all" && !visibleGroups.value.has(activeTab.value)) activeTab.value = "all";
+      modal.value = "";
+      toast(t("Đã lưu"));
+    }
+
+    async function submitUrl() {
+      const value = urlInput.value.trim();
+      if (!/^https?:\/\/\S+$/i.test(value)) {
+        urlError.value = t("Định dạng không hợp lệ");
+        return;
+      }
+      urlError.value = "";
+      buttonBusy.value = true;
+      try {
+        let name = value;
+        try {
+          const parsed = new URL(value);
+          const last = parsed.pathname.split("/").filter(Boolean).pop();
+          name = last ? decodeURIComponent(last) : parsed.hostname;
+        } catch (error) {}
+        const now = Date.now();
+        const book = {
+          bookUrl: value,
+          name,
+          author: "",
+          origin: "web_url",
+          originName: t("URL"),
+          type: 8,
+          group: 0,
+          totalChapterNum: 0,
+          durChapterIndex: 0,
+          durChapterPos: 0,
+          durChapterTitle: "",
+          latestChapterTitle: "",
+          durChapterTime: now,
+          latestChapterTime: now,
+          lastCheckTime: now,
+          canUpdate: true
+        };
+        const response = await http.post("saveBook", book);
+        if (!response.data || !response.data.isSuccess) {
+          throw new Error((response.data && response.data.errorMsg) || t("Không thể thêm sách"));
+        }
+        modal.value = "";
+        toast(t("Đã thêm sách"));
+        await reload();
+      } catch (error) {
+        urlError.value = error instanceof Error ? error.message : t("Không thể thêm sách");
+      } finally {
+        buttonBusy.value = false;
+      }
+    }
+
+    function toggleSelect(bookUrl) {
+      if (selected.value.includes(bookUrl)) selected.value = selected.value.filter(item => item !== bookUrl);
+      else selected.value = [...selected.value, bookUrl];
+    }
+
+    function enterSelectMode() {
+      menuOpen.value = false;
+      selectMode.value = true;
+      selected.value = [];
+    }
+
+    function exitSelectMode() {
+      selectMode.value = false;
+      selected.value = [];
+    }
+
+    function selectAllVisible() {
+      const urls = filteredBooks.value.map(book => book.bookUrl);
+      if (selected.value.length === urls.length && urls.every(url => selected.value.includes(url))) selected.value = [];
+      else selected.value = urls;
+    }
+
+    async function deleteBooks(list) {
+      if (!list.length) return;
+      if (!window.confirm(`${t("Xóa sách đã chọn")} (${list.length})?`)) return;
+      buttonBusy.value = true;
+      let fail = 0;
+      try {
+        for (const book of list) {
+          busy.value = `${t("Đang xóa")}: ${book.name || ""}`;
+          try {
+            const response = await http.post("deleteBook", book);
+            if (!response.data || !response.data.isSuccess) fail++;
+          } catch (error) {
+            fail++;
+          }
+        }
+        selected.value = [];
+        await reload();
+        toast(fail ? `${t("Lỗi")}: ${fail}` : t("Đã xóa"));
+      } finally {
+        busy.value = "";
+        buttonBusy.value = false;
+      }
+    }
+
+    function deleteSelected() {
+      const list = shelf.value.filter(book => selected.value.includes(book.bookUrl));
+      deleteBooks(list);
+    }
+
+    ie(() => {
+      document.title = t("Giá sách");
+      loadingWrapper(reload());
+    });
+
+    function renderHeader() {
+      return o("div", { class: "shelf-topbar" }, [
+        o("div", { class: "shelf-title-wrap" }, [
+          o("h1", null, t("Giá sách")),
+          o("span", { class: "shelf-count" }, String(shelf.value.length))
+        ]),
+        o("div", { class: "shelf-actions" }, [
+          o("button", {
+            type: "button",
+            class: ["shelf-icon-btn", searchOpen.value ? "active" : ""],
+            "aria-label": t("Tìm trong giá sách"),
+            title: t("Tìm trong giá sách"),
+            onClick: () => { searchOpen.value = !searchOpen.value; menuOpen.value = false; }
+          }, [IconSearch()]),
+          o("button", {
+            type: "button",
+            class: ["shelf-icon-btn", menuOpen.value ? "active" : ""],
+            "aria-label": t("Tùy chọn"),
+            title: t("Tùy chọn"),
+            onClick: event => { event.stopPropagation(); menuOpen.value = !menuOpen.value; searchOpen.value = false; }
+          }, [IconMore()])
+        ])
+      ]);
+    }
+
+    function renderSearch() {
+      return o("div", { class: ["shelf-search-wrap", searchOpen.value ? "open" : ""] }, [
+        o("div", { class: "shelf-search-box" }, [
+          IconSearch(),
+          o("input", {
+            type: "search",
+            value: searchQuery.value,
+            placeholder: t("Tìm tên sách, tác giả…"),
+            "aria-label": t("Tìm trong giá sách"),
+            onInput: event => { searchQuery.value = event.target.value; }
+          }),
+          searchQuery.value ? o("button", {
+            type: "button",
+            class: "shelf-search-clear",
+            "aria-label": t("Xóa"),
+            onClick: () => { searchQuery.value = ""; }
+          }, [IconClose()]) : null
+        ])
+      ]);
+    }
+
+    function renderChips() {
+      return o("div", { class: "shelf-chips-row" }, [
+        o("div", { class: "shelf-chips", role: "tablist" }, visibleTabs.value.map(group => o("button", {
+          key: group.id,
+          type: "button",
+          role: "tab",
+          class: ["shelf-chip", activeTab.value === group.id ? "active" : ""],
+          "aria-selected": activeTab.value === group.id ? "true" : "false",
+          onClick: () => { activeTab.value = group.id; selected.value = []; }
+        }, t(group.label)))),
+        o("button", {
+          type: "button",
+          class: "shelf-view-btn",
+          "aria-label": currentLayout.value === "list" ? t("Hiển thị dạng lưới") : t("Hiển thị dạng danh sách"),
+          title: currentLayout.value === "list" ? t("Lưới") : t("Danh sách"),
+          onClick: () => setLayout(currentLayout.value === "list" ? "grid" : "list")
+        }, [currentLayout.value === "list" ? IconGrid() : IconList()])
+      ]);
+    }
+
+    function renderBookCard(book) {
+      const selectedNow = selected.value.includes(book.bookUrl);
+      const tags = bookKindTags(book);
+      const latest = book.latestChapterTitle ? `${t("Mới nhất")}: ${book.latestChapterTitle}` : "";
+      const progress = book.durChapterTitle
+        ? `${ge(book.lastCheckTime)} · ${t("Chương")} ${Number(book.durChapterIndex || 0) + 1} ${book.durChapterTitle}`
+        : `${ge(book.lastCheckTime)}`;
+      return o("article", {
+        key: book.bookUrl,
+        class: ["shelf-book", selectedNow ? "selected" : ""],
+        onClick: () => openBook(book)
+      }, [
+        selectMode.value ? o("input", {
+          type: "checkbox",
+          class: "shelf-checkbox",
+          checked: selectedNow,
+          "aria-label": `${t("Chọn")} ${book.name || ""}`,
+          onClick: event => event.stopPropagation(),
+          onChange: () => toggleSelect(book.bookUrl)
+        }) : null,
+        o("div", { class: "shelf-cover" }, [
+          coverUrl(book) ? o("img", {
+            src: coverUrl(book),
+            alt: "",
+            loading: "lazy",
+            onError: event => { event.target.style.visibility = "hidden"; }
+          }) : null,
+          o("span", { class: "shelf-cover-badge" }, (Number(book.type || 0) & 64) ? t("Truyện tranh") : t("Tiểu thuyết"))
+        ]),
+        o("div", { class: "shelf-info" }, [
+          o("div", { class: "shelf-book-top" }, [
+            o("h3", { class: "shelf-name" }, book.name || ""),
+            o("span", { class: "shelf-count-badge" }, book.totalChapterNum ? String(book.totalChapterNum) : "")
+          ]),
+          o("div", { class: "shelf-author" }, book.author || ""),
+          latest ? o("div", { class: "shelf-latest" }, latest) : null,
+          o("div", { class: "shelf-meta" }, progress),
+          tags.length ? o("div", { class: "shelf-tags" }, tags.map(tag => o("span", { key: tag, class: "shelf-tag" }, tag))) : null
+        ])
+      ]);
+    }
+
+    function renderSelectionBar() {
+      if (!selectMode.value) return null;
+      const allSelected = filteredBooks.value.length > 0 && filteredBooks.value.every(book => selected.value.includes(book.bookUrl));
+      return o("div", { class: "shelf-selection-bar" }, [
+        o("span", { class: "shelf-selection-count" }, `${t("Đã chọn")}: ${selected.value.length}`),
+        o("button", { type: "button", class: "shelf-btn", onClick: selectAllVisible }, allSelected ? t("Bỏ chọn tất cả") : t("Chọn tất cả")),
+        o("button", { type: "button", class: "shelf-btn danger", disabled: !selected.value.length || buttonBusy.value, onClick: deleteSelected }, [IconDelete(), o("span", null, t("Xóa"))]),
+        o("button", { type: "button", class: "shelf-btn", onClick: exitSelectMode }, t("Xong"))
+      ]);
+    }
+
+    function renderList() {
+      if (!ready.value && !shelf.value.length) return o("div", { class: "shelf-empty" }, t("Đang mở thư viện…"));
+      if (failed.value) {
+        return o("div", { class: "shelf-empty" }, [
+          o("h2", null, t("Chưa kết nối được với thư viện")),
+          o("p", null, t("Kiểm tra dịch vụ Web trên điện thoại rồi thử lại.")),
+          o("button", { type: "button", class: "shelf-btn primary", onClick: refreshShelf }, [IconRefresh(), o("span", null, t("Thử lại"))])
+        ]);
+      }
+      if (!filteredBooks.value.length) {
+        const hasShelf = shelf.value.length > 0;
+        return o("div", { class: "shelf-empty" }, [
+          o("h2", null, hasShelf ? t("Không tìm thấy sách") : t("Giá sách đang trống")),
+          o("p", null, hasShelf ? t("Thử một tên sách hoặc tác giả khác.") : t("Thêm sách trong ứng dụng để đọc tại đây.")),
+          !hasShelf && !isWeb ? o("button", { type: "button", class: "shelf-btn primary", onClick: () => router.push("/discovery") }, t("Khám phá")) : null
+        ]);
+      }
+      return o("div", { class: "shelf-list", "data-layout": currentLayout.value }, filteredBooks.value.map(renderBookCard));
+    }
+
+    function renderMenu() {
+      if (!menuOpen.value) return null;
+      const items = [
+        { label: "Sách từ xa", icon: IconWifi, run: promptConnect },
+        { label: "Nhập sách", icon: IconImport, run: chooseImportFile },
+        { label: "Cập nhật chương", icon: IconRefresh, run: refreshAllChapters },
+        { label: "Cài đặt bố cục", icon: IconLayout, run: () => openModal("layout") },
+        { label: "Quản lý nhóm", icon: IconGroups, run: () => openModal("groups") },
+        { label: "Thêm URL", icon: IconLink, run: () => openModal("url") },
+        { label: "Chế độ chọn", icon: IconSelect, run: enterSelectMode },
+        { label: "Quản lý giá sách", icon: IconShelf, run: () => openModal("manage") }
+      ];
+      return o(Q, null, [
+        o("div", { class: "shelf-menu-backdrop", onClick: () => { menuOpen.value = false; } }),
+        o("div", { class: "shelf-menu", role: "menu", onClick: event => event.stopPropagation() },
+          items.map(item => o("button", {
+            key: item.label,
+            type: "button",
+            role: "menuitem",
+            class: "shelf-menu-item",
+            onClick: item.run
+          }, [item.icon(), o("span", null, t(item.label))]))
+        )
+      ]);
+    }
+
+    function renderLayoutModal() {
+      if (modal.value !== "layout") return null;
+      return o("div", { class: "shelf-modal-backdrop", onClick: closeModal }, [
+        o("div", { class: "shelf-modal", role: "dialog", "aria-modal": "true", onClick: event => event.stopPropagation() }, [
+          o("h2", null, t("Cài đặt bố cục")),
+          o("p", { class: "shelf-modal-label" }, t("Chế độ xem")),
+          o("div", { class: "shelf-option-row" }, [
+            o("button", { type: "button", class: ["shelf-option", currentLayout.value === "list" ? "active" : ""], onClick: () => setLayout("list") }, [IconList(), o("span", null, t("Danh sách"))]),
+            o("button", { type: "button", class: ["shelf-option", currentLayout.value === "grid" ? "active" : ""], onClick: () => setLayout("grid") }, [IconGrid(), o("span", null, t("Lưới"))])
+          ]),
+          o("p", { class: "shelf-modal-label" }, t("Mật độ hiển thị")),
+          o("div", { class: "shelf-option-row" }, [
+            o("button", { type: "button", class: ["shelf-option", density.value === "normal" ? "active" : ""], onClick: () => setDensity("normal") }, t("Tiêu chuẩn")),
+            o("button", { type: "button", class: ["shelf-option", density.value === "compact" ? "active" : ""], onClick: () => setDensity("compact") }, t("Gọn"))
+          ]),
+          o("div", { class: "shelf-modal-actions" }, [
+            o("button", { type: "button", class: "shelf-btn primary", onClick: closeModal }, t("Xong"))
+          ])
+        ])
+      ]);
+    }
+
+    function renderGroupsModal() {
+      if (modal.value !== "groups") return null;
+      const options = ALL_GROUPS.filter(group => group.id !== "all");
+      return o("div", { class: "shelf-modal-backdrop", onClick: closeModal }, [
+        o("div", { class: "shelf-modal", role: "dialog", "aria-modal": "true", onClick: event => event.stopPropagation() }, [
+          o("h2", null, t("Quản lý nhóm")),
+          o("p", { class: "shelf-modal-hint" }, t("Chọn các nhóm hiển thị trên thanh thẻ.")),
+          options.map(group => o("label", { key: group.id, class: "shelf-modal-row" }, [
+            o("input", {
+              type: "checkbox",
+              class: "shelf-checkbox",
+              checked: visibleGroups.value.has(group.id),
+              onChange: () => toggleGroup(group.id)
+            }),
+            o("span", null, t(group.label))
+          ])),
+          o("div", { class: "shelf-modal-actions" }, [
+            o("button", { type: "button", class: "shelf-btn", onClick: closeModal }, t("Hủy")),
+            o("button", { type: "button", class: "shelf-btn primary", onClick: saveGroups }, t("Lưu"))
+          ])
+        ])
+      ]);
+    }
+
+    function renderUrlModal() {
+      if (modal.value !== "url") return null;
+      return o("div", { class: "shelf-modal-backdrop", onClick: closeModal }, [
+        o("div", { class: "shelf-modal", role: "dialog", "aria-modal": "true", onClick: event => event.stopPropagation() }, [
+          o("h2", null, t("Thêm URL")),
+          o("p", { class: "shelf-modal-hint" }, t("Dán địa chỉ sách (http hoặc https).")),
+          o("input", {
+            type: "url",
+            class: "shelf-input",
+            value: urlInput.value,
+            placeholder: "https://...",
+            onInput: event => { urlInput.value = event.target.value; }
+          }),
+          urlError.value ? o("p", { class: "shelf-error", role: "alert" }, urlError.value) : null,
+          o("div", { class: "shelf-modal-actions" }, [
+            o("button", { type: "button", class: "shelf-btn", onClick: closeModal }, t("Hủy")),
+            o("button", { type: "button", class: "shelf-btn primary", disabled: buttonBusy.value, onClick: submitUrl }, buttonBusy.value ? t("Đang lưu…") : t("Thêm"))
+          ])
+        ])
+      ]);
+    }
+
+    function renderManageModal() {
+      if (modal.value !== "manage") return null;
+      return o("div", { class: "shelf-modal-backdrop", onClick: closeModal }, [
+        o("div", { class: "shelf-modal shelf-modal-wide", role: "dialog", "aria-modal": "true", onClick: event => event.stopPropagation() }, [
+          o("h2", null, t("Quản lý giá sách")),
+          shelf.value.length ? o("div", { class: "shelf-manage-list" }, shelf.value.map(book => o("div", { key: book.bookUrl, class: "shelf-modal-row shelf-manage-row" }, [
+            o("div", { class: "shelf-manage-info" }, [
+              o("strong", null, book.name || ""),
+              o("span", { class: "shelf-manage-author" }, book.author || "")
+            ]),
+            o("button", {
+              type: "button",
+              class: "shelf-btn danger shelf-icon-text-btn",
+              disabled: buttonBusy.value,
+              onClick: () => deleteBooks([book])
+            }, [IconDelete(), o("span", null, t("Xóa"))])
+          ]))) : o("p", { class: "shelf-modal-hint" }, t("Giá sách đang trống")),
+          o("div", { class: "shelf-modal-actions" }, [
+            o("button", { type: "button", class: "shelf-btn primary", onClick: closeModal }, t("Xong"))
+          ])
+        ])
+      ]);
+    }
+
+    return () => {
+      const mainClass = ["shelf-page", density.value === "compact" ? "shelf-compact" : ""];
+      return (u(), h("main", { class: le(mainClass), ref: shelfWrapper }, [
+        renderHeader(),
+        renderSearch(),
+        renderChips(),
+        renderSelectionBar(),
+        busy.value ? o("div", { class: "shelf-busy", role: "status" }, busy.value) : null,
+        renderList(),
+        renderMenu(),
+        renderLayoutModal(),
+        renderGroupsModal(),
+        renderUrlModal(),
+        renderManageModal()
+      ]));
+    };
+  }
+});
+
+export default Component;
