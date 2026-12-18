@@ -364,7 +364,16 @@ const DetailBook = defineComponent({
 
     function currentChapterTitle() {
       const reader = book.value && book.value.reader;
-      return reader && reader.durChapterTitle ? reader.durChapterTitle : "";
+      if (reader && reader.durChapterTitle) return reader.durChapterTitle;
+      const first = chapters.value[0];
+      return first && first.title ? first.title : "";
+    }
+
+    function latestChapterTitle() {
+      const data = book.value || {};
+      if (data.latestChapterTitle) return data.latestChapterTitle;
+      const last = chapters.value[chapters.value.length - 1];
+      return last && last.title ? last.title : "";
     }
 
     function readingStatus() {
@@ -792,7 +801,7 @@ const DetailBook = defineComponent({
       const tags = tagList();
       const total = totalChapters();
       const currentTitle = currentChapterTitle();
-      const latest = data.latestChapterTitle || "";
+      const latest = latestChapterTitle();
       const reader = data.reader;
       const shelfLabel = reader ? tt("Đã có trong Giá sách") : (adding.value ? tt("Đang thêm...") : tt("Thêm vào Giá sách"));
       const heroStyle = cover ? { backgroundImage: `url("${cover}")` } : null;
