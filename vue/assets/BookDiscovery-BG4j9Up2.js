@@ -2,21 +2,17 @@ import{d as _e,_ as be,o as u,b as i,u as e,e as o,j as O,t as l,h as se,k as ne
 import{t,_ as $e,l as Y,g as Ue}from"./index-BXNDThpy.js";
 import{g as loadBooksApi,a as loadSourcesApi,b as loadCategoriesApi,c as coverUrl}from"./discovery-6xBu_wlg.js";
 
-const IconSearch = () => o("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, [
-  o("path", { d: "M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" })
-]);
-const IconSwap = () => o("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, [
-  o("path", { d: "M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z" })
-]);
-const IconMore = () => o("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, [
-  o("path", { d: "M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" })
-]);
-const IconTranslate = () => o("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, [
-  o("path", { d: "M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z" })
-]);
-const IconChevron = () => o("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", class: "discover-chevron" }, [
-  o("path", { d: "M9.29 6.71a1 1 0 0 0 0 1.41L13.17 12l-3.88 3.88a1 1 0 1 0 1.41 1.41l4.59-4.58a1 1 0 0 0 0-1.41L10.7 6.7a1 1 0 0 0-1.41.01z" })
-]);
+const icon = (paths, cls) => o("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", class: cls || null }, paths.map(d => o("path", { d })));
+const IconSearch = () => icon(["M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"]);
+const IconSwap = () => icon(["M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"]);
+const IconMore = () => icon(["M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"]);
+const IconTranslate = () => icon(["M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"]);
+const IconChevron = () => icon(["M9.29 6.71a1 1 0 0 0 0 1.41L13.17 12l-3.88 3.88a1 1 0 1 0 1.41 1.41l4.59-4.58a1 1 0 0 0 0-1.41L10.7 6.7a1 1 0 0 0-1.41.01z"], "discover-chevron");
+const IconBack = () => icon(["M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"]);
+const IconForward = () => icon(["M4 13h12.17l-5.59 5.59L12 20l8-8-8-8-1.41 1.41L16.17 11H4v2z"]);
+const IconRefresh = () => icon(["M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"]);
+const IconList = () => icon(["M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"]);
+const IconBook = () => icon(["M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"]);
 
 const Component = _e({
   __name: "BookDiscovery",
@@ -202,46 +198,59 @@ const Component = _e({
       document.removeEventListener("click", closeMenu);
     });
 
-    function actionButton(label, icon, active, handler) {
+    function actionButton(label, iconFn, active, handler, extraClass) {
       return o("button", {
         type: "button",
-        class: ["discover-icon-button", active ? "active" : ""],
+        class: ["discover-icon-button", extraClass || "", active ? "active" : ""],
         "aria-label": label,
+        "aria-pressed": active ? "true" : null,
         title: label,
         onClick: event => {
           event.stopPropagation();
           handler(event);
         }
-      }, [icon()]);
+      }, [iconFn()]);
+    }
+
+    function textButton(label, iconFn, attrs) {
+      return o("button", {
+        type: "button",
+        class: ["discover-btn", attrs && attrs.class ? attrs.class : ""],
+        ...attrs,
+        onClick: attrs && attrs.onClick
+      }, [iconFn(), o("span", null, label)]);
     }
 
     function renderSearchBar() {
-      if (!searchOpen.value) return null;
       const isContent = viewMode.value === "content";
-      return o("form", {
-        class: "discover-searchbar",
-        onSubmit: event => {
-          event.preventDefault();
-          if (isContent) submitSearch();
-        }
-      }, [
-        o("input", {
-          type: "search",
-          value: isContent ? queryInput.value : sourceQuery.value,
-          placeholder: isContent ? t("Tên truyện hoặc tác giả…") : t("Tìm nguồn…"),
-          onInput: event => {
-            if (isContent) queryInput.value = event.target.value;
-            else sourceQuery.value = event.target.value;
+      return o("div", { class: ["discover-searchbar-wrap", searchOpen.value ? "open" : ""] }, [
+        o("form", {
+          class: "discover-searchbar",
+          onSubmit: event => {
+            event.preventDefault();
+            if (isContent) submitSearch();
           }
-        }),
-        isContent ? o("button", { type: "submit", class: "primary" }, t("Tìm truyện")) : null
+        }, [
+          o("input", {
+            type: "search",
+            value: isContent ? queryInput.value : sourceQuery.value,
+            placeholder: isContent ? t("Tên truyện hoặc tác giả…") : t("Tìm nguồn…"),
+            onInput: event => {
+              if (isContent) queryInput.value = event.target.value;
+              else sourceQuery.value = event.target.value;
+            }
+          }),
+          isContent ? o("button", { type: "submit", class: "primary discover-btn" }, [
+            IconSearch(),
+            o("span", null, t("Tìm truyện"))
+          ]) : null
+        ])
       ]);
     }
 
     function renderMenu() {
-      if (!menuOpen.value) return null;
       return o("div", {
-        class: "discover-menu",
+        class: ["discover-menu", menuOpen.value ? "open" : ""],
         role: "menu",
         onClick: event => event.stopPropagation()
       }, groupOptions.value.map(option => o("button", {
@@ -263,13 +272,13 @@ const Component = _e({
       if (sourcesError.value) {
         return o("div", { class: "empty-state", role: "alert" }, [
           o("p", null, sourcesError.value),
-          o("button", { type: "button", onClick: loadSources }, t("Thử lại"))
+          textButton(t("Thử lại"), IconRefresh, { onClick: loadSources })
         ]);
       }
       if (!filteredSources.value.length) {
         return o("div", { class: "empty-state" }, [
           o("p", null, t("Không có nguồn Khám phá.")),
-          o("button", { type: "button", onClick: loadSources }, t("Làm mới nguồn"))
+          textButton(t("Làm mới nguồn"), IconRefresh, { onClick: loadSources })
         ]);
       }
       return o("section", { class: "discover-source-list", "aria-label": t("Chọn nguồn truyện") },
@@ -321,7 +330,7 @@ const Component = _e({
       const source = selectedSource.value;
       const top = o("div", { class: "discover-content-top" }, [
         o("label", { class: "category-dropdown" }, [
-          o("span", { class: "category-title" }, t("Thể loại")),
+          o("span", { class: "category-title discover-label" }, [IconList(), o("span", null, t("Thể loại"))]),
           o("select", {
             value: selectedCategoryId.value,
             disabled: !availableCategories.value.length || loadingBooks.value,
@@ -337,8 +346,8 @@ const Component = _e({
           : booksError.value
             ? o("div", { class: "empty-state", role: "alert" }, [
                 o("p", null, booksError.value),
-                o("button", { type: "button", onClick: () => loadBooks(page.value) }, t("Thử lại")),
-                o("button", { type: "button", onClick: loadCategories }, t("Tải lại danh mục"))
+                textButton(t("Thử lại"), IconRefresh, { onClick: () => loadBooks(page.value) }),
+                textButton(t("Tải lại danh mục"), IconList, { onClick: loadCategories })
               ])
             : books.value.length
               ? o("div", { class: "discovery-grid", "data-layout": "list" }, books.value.map(renderBookCard))
@@ -346,21 +355,20 @@ const Component = _e({
                   ? t("Chưa tìm thấy truyện. Thử từ khóa khác.")
                   : t("Nguồn chưa có truyện trong danh mục này."));
       const pagination = books.value.length && !loadingBooks.value ? o("div", { class: "pagination", "aria-label": t("Phân trang") }, [
-        o("button", { type: "button", disabled: page.value <= 1, onClick: () => loadBooks(page.value - 1) }, t("Trang trước")),
+        textButton(t("Trang trước"), IconBack, { disabled: page.value <= 1, onClick: () => loadBooks(page.value - 1) }),
         o("span", null, `${t("Trang")} ${page.value}`),
-        o("button", { type: "button", disabled: !hasMore.value, onClick: () => loadBooks(page.value + 1) }, t("Trang sau"))
+        textButton(t("Trang sau"), IconForward, { disabled: !hasMore.value, onClick: () => loadBooks(page.value + 1) })
       ]) : null;
       return o("section", { class: "discover-content", "aria-label": t("Danh sách truyện") }, [
         o("div", { class: "results-heading" }, [
           o("h2", null, activeQuery.value ? `${t("Kết quả cho")} “${activeQuery.value}”` : t("Truyện trong nguồn")),
-          activeQuery.value ? o("button", {
-            type: "button",
+          activeQuery.value ? textButton(t("Xem danh mục"), IconBook, {
             onClick: () => {
               activeQuery.value = "";
               queryInput.value = "";
               loadBooks(1);
             }
-          }, t("Xem danh mục")) : null
+          }) : null
         ]),
         top,
         list,
@@ -377,8 +385,9 @@ const Component = _e({
               viewMode.value === "content" && selectedSource.value ? selectedSource.value.name : groupLabel.value)
           ]),
           o("div", { class: "discover-actions" }, [
+            actionButton(t("Tìm kiếm"), IconSearch, searchOpen.value, toggleSearch),
             actionButton(t("Dịch Trung → Việt"), IconTranslate, translateOn.value, toggleTranslate),
-            actionButton(viewMode.value === "sources" ? t("Nội dung nguồn") : t("Danh sách nguồn"), IconSwap, false, () => {
+            actionButton(viewMode.value === "sources" ? t("Nội dung nguồn") : t("Danh sách nguồn"), IconSwap, viewMode.value === "content", () => {
               if (viewMode.value === "sources") {
                 if (selectedSource.value) {
                   viewMode.value = "content";
@@ -390,17 +399,18 @@ const Component = _e({
                 backToSources();
               }
             }),
-            actionButton(t("Tìm kiếm"), IconSearch, searchOpen.value, toggleSearch),
             actionButton(t("Tùy chọn nhóm"), IconMore, menuOpen.value, event => {
               event.stopPropagation();
               menuOpen.value = !menuOpen.value;
-            })
+            }, "discover-more")
           ])
         ]),
         renderMenu()
       ]),
       renderSearchBar(),
-      viewMode.value === "sources" ? renderSourceList() : renderContent()
+      o("div", { class: "discover-view", key: viewMode.value }, [
+        viewMode.value === "sources" ? renderSourceList() : renderContent()
+      ])
     ]);
   }
 });
