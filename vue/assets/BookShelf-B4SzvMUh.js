@@ -24,6 +24,7 @@ const IconBack = () => icon(["M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83
 
 const GROUPS_KEY = "legado_shelf_groups_v1";
 const SYSTEM_SHOW_KEY = "legado_shelf_system_show_v1";
+const GROUP_ORDER_KEY = "legado_shelf_group_order_v1";
 const DENSITY_KEY = "legado_shelf_density_v1";
 const SYSTEM_LABELS = {
   "-1": "Tất cả",
@@ -70,6 +71,17 @@ function readSystemShow() {
   return {};
 }
 
+function readGroupOrder() {
+  try {
+    const raw = localStorage.getItem(GROUP_ORDER_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) return arr.filter(id => id !== undefined && id !== null).map(String);
+    }
+  } catch (error) {}
+  return [];
+}
+
 const Component = G({
   __name: "BookShelf",
   setup() {
@@ -89,7 +101,9 @@ const Component = G({
     const activeTab = y("-1");
     const visibleGroups = y(readVisibleGroups());
     const systemShow = y(readSystemShow());
+    const groupOrderLocal = y(readGroupOrder());
     const serverGroups = y([]);
+    const draggingGroupId = y(null);
     const editingGroup = y(null);
     const editingName = y("");
     const groupEditError = y("");
@@ -101,6 +115,8 @@ const Component = G({
     const selected = y([]);
     const urlError = y("");
     const buttonBusy = y(false);
+    let suppressGroupClickUntil = 0;
+    let dragCleanup = null;
 
     const filteredBooks = V(() => {
       const keyword = searchQuery.value.trim().toLocaleLowerCase("vi");
@@ -110,8 +126,9 @@ const Component = G({
         return `${book.name || ""} ${book.author || ""}`.toLocaleLowerCase("vi").includes(keyword);
       });
     });
+    const orderedServerGroups = V(() => applyGroupOrder(serverGroups.value));
     const tabs = V(() => {
-      const list = serverGroups.value;
+      const list = orderedServerGroups.value;
       if (!list.length) {
         return ALL_GROUPS.filter(group => group.id === "-1" || visibleGroups.value.has(group.id))
           .map(group => ({ id: group.id, label: t(group.label) }));
@@ -133,6 +150,51 @@ const Component = G({
     const userGroups = V(() => serverGroups.value.filter(group => Number(group.groupId) > 0)
       .slice().sort((a, b) => Number(a.order || 0) - Number(b.order || 0)));
     const currentLayout = V(() => layoutRef.value === "list" ? "list" : "grid");
+
+    function applyGroupOrder(list) {
+      const source = Array.isArray(list) ? list.slice() : [];
+      const byServer = source.sort((a, b) => Number(a.order || 0) - Number(b.order || 0));
+      const saved = groupOrderLocal.value;
+      if (!Array.isArray(saved) || !saved.length) return byServer;
+      const map = new Map();
+      for (const group of byServer) {
+        const id = String(Number(group.groupId));
+        if (!map.has(id)) map.set(id, group);
+      }
+      const result = [];
+      for (const rawId of saved) {
+        const id = String(rawId);
+        if (map.has(id)) {
+          result.push(map.get(id));
+          map.delete(id);
+        }
+      }
+      for (const group of byServer) {
+        const id = String(Number(group.groupId));
+        if (map.has(id)) {
+          result.push(group);
+          map.delete(id);
+        }
+      }
+      return result;
+    }
+
+    function currentGroupList() {
+      if (serverGroups.value.length) return orderedServerGroups.value.slice();
+      return applyGroupOrder(ALL_GROUPS.map(group => ({
+        groupId: Number(group.id),
+        groupName: group.label,
+        show: group.id === "-1" ? true : visibleGroups.value.has(group.id)
+      })));
+    }
+
+    function saveGroupOrderLocal(list) {
+      const ids = list.map(group => String(Number(group.groupId)));
+      groupOrderLocal.value = ids;
+      try {
+        localStorage.setItem(GROUP_ORDER_KEY, JSON.stringify(ids));
+      } catch (error) {}
+    }
 
     function groupSystemLabel(id) {
       return t(SYSTEM_LABELS[String(id)] || String(id));
@@ -471,6 +533,153 @@ const Component = G({
       else selected.value = [...selected.value, bookUrl];
     }
 
+    function clearGroupDrag() {
+      if (dragCleanup) {
+        try { dragCleanup(); } catch (error) {}
+        dragCleanup = null;
+      }
+      draggingGroupId.value = null;
+    }
+
+    async function persistGroupOrder(list) {
+      const updates = [];
+      list.forEach((group, index) => {
+        const id = Number(group.groupId);
+        if (id > 0 && Number(group.order) !== index) {
+          updates.push({ group, order: index });
+        }
+      });
+      if (!updates.length) return;
+      buttonBusy.value = true;
+      let fail = 0;
+      try {
+        for (const item of updates) {
+          try {
+            const response = await http.post("saveBookGroup", { ...item.group, order: item.order });
+            if (!response.data || !response.data.isSuccess) fail++;
+          } catch (error) {
+            fail++;
+          }
+        }
+        if (fail) toast(t("Không lưu được nhóm"), "error");
+        else toast(t("Đã lưu"));
+        await reload();
+      } finally {
+        buttonBusy.value = false;
+      }
+    }
+
+    function startGroupDrag(event, group, list) {
+      if (buttonBusy.value || editingGroup.value) return;
+      if (event.button !== undefined && event.button !== 0) return;
+      if (!event.isPrimary && event.pointerType !== "mouse") return;
+      const target = event.target;
+      if (target && target.closest && target.closest(".shelf-group-switch")) return;
+      const pointerId = event.pointerId;
+      const startX = event.clientX;
+      const startY = event.clientY;
+      const id = String(Number(group.groupId));
+      let started = false;
+      let timer = null;
+      let grid = null;
+      let lastMoveEvent = null;
+      let rafId = 0;
+      let scrollDir = 0;
+      let changed = false;
+      const cleanup = () => {
+        if (timer) clearTimeout(timer);
+        timer = null;
+        window.removeEventListener("pointermove", onMove, true);
+        window.removeEventListener("pointerup", onEnd, true);
+        window.removeEventListener("pointercancel", onEnd, true);
+        window.removeEventListener("touchmove", onTouchMove, { capture: true });
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = 0;
+        try {
+          if (event.target && event.target.releasePointerCapture && event.target.hasPointerCapture && event.target.hasPointerCapture(pointerId)) {
+            event.target.releasePointerCapture(pointerId);
+          }
+        } catch (error) {}
+      };
+      const reorderAt = (x, y) => {
+        if (!grid) return;
+        const cards = Array.from(grid.querySelectorAll(".shelf-group-card"));
+        let overId = null;
+        const el = document.elementFromPoint(x, y);
+        const overCard = el && el.closest ? el.closest(".shelf-group-card") : null;
+        if (overCard && overCard.dataset && overCard.dataset.groupId) overId = String(overCard.dataset.groupId);
+        if (!overId || overId === id) return;
+        const current = currentGroupList();
+        const from = current.findIndex(item => String(Number(item.groupId)) === id);
+        const to = current.findIndex(item => String(Number(item.groupId)) === overId);
+        if (from < 0 || to < 0 || from === to) return;
+        const next = current.slice();
+        const moved = next.splice(from, 1)[0];
+        next.splice(to, 0, moved);
+        saveGroupOrderLocal(next);
+        changed = true;
+      };
+      const onTouchMove = e => {
+        if (started) e.preventDefault();
+      };
+      const autoScroll = () => {
+        rafId = 0;
+        if (!started || !grid || !scrollDir || !lastMoveEvent) return;
+        grid.scrollTop += scrollDir * 8;
+        rafId = requestAnimationFrame(autoScroll);
+      };
+      const onMove = e => {
+        if (e.pointerId !== undefined && pointerId !== undefined && e.pointerId !== pointerId) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (!started) {
+          if (Math.hypot(dx, dy) > 8) cleanup();
+          return;
+        }
+        e.preventDefault();
+        lastMoveEvent = e;
+        reorderAt(e.clientX, e.clientY);
+        if (grid) {
+          const rect = grid.getBoundingClientRect();
+          scrollDir = e.clientY < rect.top + 32 ? -1 : e.clientY > rect.bottom - 32 ? 1 : 0;
+          if (scrollDir && !rafId) rafId = requestAnimationFrame(autoScroll);
+        }
+      };
+      const onEnd = e => {
+        if (e.pointerId !== undefined && pointerId !== undefined && e.pointerId !== pointerId) return;
+        if (!started) {
+          cleanup();
+          dragCleanup = null;
+          return;
+        }
+        started = false;
+        suppressGroupClickUntil = Date.now() + 350;
+        if (changed) saveGroupOrderLocal(currentGroupList());
+        clearGroupDrag();
+        const finalList = currentGroupList();
+        persistGroupOrder(finalList);
+      };
+      dragCleanup = cleanup;
+      window.addEventListener("pointermove", onMove, true);
+      window.addEventListener("pointerup", onEnd, true);
+      window.addEventListener("pointercancel", onEnd, true);
+      window.addEventListener("touchmove", onTouchMove, { capture: true, passive: false });
+      timer = setTimeout(() => {
+        timer = null;
+        if (buttonBusy.value || editingGroup.value) {
+          cleanup();
+          dragCleanup = null;
+          return;
+        }
+        started = true;
+        grid = document.querySelector(".shelf-groups-grid");
+        draggingGroupId.value = id;
+        try { if (navigator.vibrate) navigator.vibrate(12); } catch (error) {}
+        window.addEventListener("touchmove", onTouchMove, { capture: true, passive: false });
+        reorderAt(startX, startY);
+      }, 350);
+    }
+
     async function persistServerGroup(group, okMessage, keepOpen) {
       buttonBusy.value = true;
       try {
@@ -498,6 +707,7 @@ const Component = G({
     }
 
     function openEditGroup(group) {
+      if (Date.now() < suppressGroupClickUntil) return;
       if (buttonBusy.value || Number(group.groupId) <= 0) return;
       editingGroup.value = { ...group };
       editingName.value = group.groupName || "";
@@ -851,9 +1061,7 @@ const Component = G({
     function renderGroupsModal() {
       if (modal.value !== "groups") return false;
       const hasServer = serverGroups.value.length > 0;
-      const list = hasServer
-        ? serverGroups.value.slice().sort((a, b) => Number(a.order || 0) - Number(b.order || 0))
-        : ALL_GROUPS.map(group => ({ groupId: Number(group.id), groupName: group.label, show: group.id === "-1" ? true : visibleGroups.value.has(group.id) }));
+      const list = currentGroupList();
       const editing = editingGroup.value;
       const editingId = editing ? Number(editing.groupId) : 0;
       return o("div", { class: "shelf-sheet-backdrop", onClick: closeModal }, [
@@ -903,14 +1111,21 @@ const Component = G({
               o("button", { type: "button", class: "shelf-btn primary", disabled: buttonBusy.value, onClick: submitGroupEdit }, t("Lưu"))
             ])
           ]),
-          o("div", { class: "shelf-groups-grid", style: editing ? { display: "none" } : null }, list.map(group => {
+          o("div", { class: le(["shelf-groups-grid", draggingGroupId.value ? "dragging" : ""]), style: editing ? { display: "none" } : null }, list.map(group => {
             const id = Number(group.groupId);
             const isSystem = id < 0;
             const systemLabel = isSystem ? groupSystemLabel(id) : "";
             const title = isSystem ? (group.groupName || systemLabel) : (group.groupName || String(id));
             const subtitle = isSystem && group.groupName ? systemLabel : "";
             const shown = groupEffectiveShow(group);
-            return o("div", { key: String(id), class: "shelf-group-card" }, [
+            const dragging = draggingGroupId.value === String(id);
+            return o("div", {
+              key: String(id),
+              class: le(["shelf-group-card", dragging ? "dragging" : ""]),
+              "data-group-id": String(id),
+              onPointerdown: event => startGroupDrag(event, group, list),
+              onContextmenu: event => event.preventDefault()
+            }, [
               o("div", { class: "shelf-group-card-main" }, [
                 o("div", { class: "shelf-group-card-text" }, [
                   id > 0 ? o("button", { type: "button", class: "shelf-group-title-btn", disabled: buttonBusy.value, title: t("Sửa nhóm"), onClick: () => openEditGroup(group) }, [
