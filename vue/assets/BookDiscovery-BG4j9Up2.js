@@ -1,5 +1,6 @@
 import{d as _e,_ as be,o as u,b as i,u as e,e as o,j as O,t as l,h as se,k as ne,g as v,n as ke,F as H,f as W,r as f,I as xe,c as V,x as J,y as Ce,s as Te,m as Be,A as ge,af as Ke,z as le}from"./vendor-BCnaHJBO.js";
 import{t,_ as $e,l as Y,g as Ue}from"./index-BXNDThpy.js";
+import{l as layoutRef}from"./ViewToggle.vue_vue_type_script_setup_true_lang-ZkCQ3GIc.js";
 import{g as loadBooksApi,a as loadSourcesApi,b as loadCategoriesApi,c as coverUrl}from"./discovery-6xBu_wlg.js";
 
 const icon = (paths, cls) => o("svg", { viewBox: "0 0 24 24", width: "24", height: "24", fill: "currentColor", "aria-hidden": "true", class: cls || null }, paths.map(d => o("path", { d })));
@@ -13,6 +14,7 @@ const IconForward = () => icon(["M4 13h12.17l-5.59 5.59L12 20l8-8-8-8-1.41 1.41L
 const IconRefresh = () => icon(["M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"]);
 const IconList = () => icon(["M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"]);
 const IconBook = () => icon(["M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"]);
+const IconGrid = () => icon(["M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"]);
 
 const Component = _e({
   __name: "BookDiscovery",
@@ -38,6 +40,7 @@ const Component = _e({
     const booksError = f("");
     const loadingCategories = f(false);
     const translateOn = f(localStorage.getItem("legadoTranslateChineseVietnamese") !== "false");
+    const currentLayout = V(() => layoutRef.value === "list" ? "list" : "grid");
     let alive = true;
 
     const selectedSource = V(() => sources.value.find(item => item.id === selectedSourceId.value));
@@ -170,6 +173,10 @@ const Component = _e({
       activeQuery.value = "";
       queryInput.value = "";
       loadBooks(1);
+    }
+
+    function toggleLayout() {
+      layoutRef.value = currentLayout.value === "grid" ? "list" : "grid";
     }
 
     function toggleSearch() {
@@ -350,7 +357,7 @@ const Component = _e({
                 textButton(t("Tải lại danh mục"), IconList, { onClick: loadCategories })
               ])
             : books.value.length
-              ? o("div", { class: "discovery-grid", "data-layout": "list" }, books.value.map(renderBookCard))
+              ? o("div", { class: "discovery-grid", "data-layout": currentLayout.value }, books.value.map(renderBookCard))
               : o("p", { class: "muted discover-status" }, activeQuery.value
                   ? t("Chưa tìm thấy truyện. Thử từ khóa khác.")
                   : t("Nguồn chưa có truyện trong danh mục này."));
@@ -387,6 +394,7 @@ const Component = _e({
           o("div", { class: "discover-actions" }, [
             actionButton(t("Tìm kiếm"), IconSearch, searchOpen.value, toggleSearch),
             actionButton(t("Dịch Trung → Việt"), IconTranslate, translateOn.value, toggleTranslate),
+            actionButton(currentLayout.value === "grid" ? t("Hiển thị dạng danh sách") : t("Hiển thị dạng lưới"), currentLayout.value === "grid" ? IconList : IconGrid, false, toggleLayout, "discover-layout"),
             actionButton(viewMode.value === "sources" ? t("Nội dung nguồn") : t("Danh sách nguồn"), IconSwap, viewMode.value === "content", () => {
               if (viewMode.value === "sources") {
                 if (selectedSource.value) {

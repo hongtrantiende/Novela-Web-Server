@@ -21,11 +21,27 @@ const IconDelete = () => icon(["M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 
 
 const GROUPS_KEY = "legado_shelf_groups_v1";
 const DENSITY_KEY = "legado_shelf_density_v1";
+const SYSTEM_LABELS = {
+  "-1": "Tất cả",
+  "-8": "Tiểu thuyết",
+  "-7": "Truyện tranh",
+  "-2": "Cục bộ",
+  "-3": "Âm thanh",
+  "-6": "Video",
+  "-11": "Lỗi cập nhật",
+  "-20": "Đang đọc",
+  "-21": "Chưa đọc",
+  "-22": "Đã đọc xong",
+  "-23": "Đọc xong có cập nhật",
+  "-24": "Đọc xong hoàn tất",
+  "-4": "Chưa phân nhóm",
+  "-5": "Cục bộ chưa phân nhóm"
+};
 const ALL_GROUPS = [
-  { id: "all", label: "Đang đọc" },
-  { id: "text", label: "Tiểu thuyết" },
-  { id: "image", label: "Truyện tranh" },
-  { id: "done", label: "Đã xong" }
+  { id: "-1", label: "Tất cả" },
+  { id: "-8", label: "Tiểu thuyết" },
+  { id: "-7", label: "Truyện tranh" },
+  { id: "-22", label: "Đã đọc xong" }
 ];
 
 function readVisibleGroups() {
@@ -33,10 +49,10 @@ function readVisibleGroups() {
     const raw = localStorage.getItem(GROUPS_KEY);
     if (raw) {
       const arr = JSON.parse(raw);
-      if (Array.isArray(arr)) return new Set(arr.filter(id => id === "text" || id === "image" || id === "done"));
+      if (Array.isArray(arr)) return new Set(arr.filter(id => id === "-8" || id === "-7" || id === "-22"));
     }
   } catch (error) {}
-  return new Set(["text", "image", "done"]);
+  return new Set(["-8", "-7", "-22"]);
 }
 
 const Component = G({
@@ -55,8 +71,9 @@ const Component = G({
     const searchOpen = y(false);
     const searchQuery = y("");
     const menuOpen = y(false);
-    const activeTab = y("all");
+    const activeTab = y("-1");
     const visibleGroups = y(readVisibleGroups());
+    const serverGroups = y([]);
     const density = y(localStorage.getItem(DENSITY_KEY) === "compact" ? "compact" : "normal");
     const modal = y("");
     const urlInput = y("");
@@ -74,19 +91,64 @@ const Component = G({
         return `${book.name || ""} ${book.author || ""}`.toLocaleLowerCase("vi").includes(keyword);
       });
     });
-    const visibleTabs = V(() => ALL_GROUPS.filter(group => group.id === "all" || visibleGroups.value.has(group.id)));
+    const tabs = V(() => {
+      const list = serverGroups.value;
+      if (!list.length) {
+        return ALL_GROUPS.filter(group => group.id === "-1" || visibleGroups.value.has(group.id))
+          .map(group => ({ id: group.id, label: t(group.label) }));
+      }
+      const books = shelf.value;
+      const result = [];
+      for (const group of list) {
+        const id = Number(group.groupId);
+        if (!Number.isFinite(id)) continue;
+        if (id !== -1 && group.show === false) continue;
+        const count = books.filter(book => matchesGroupId(book, id)).length;
+        if (id < 0 && id !== -1 && count === 0) continue;
+        const rawLabel = id < 0 ? (SYSTEM_LABELS[String(id)] || group.groupName || String(id)) : (group.groupName || "");
+        result.push({ id: String(id), label: t(rawLabel || String(id)) });
+      }
+      if (!result.some(item => item.id === "-1")) result.unshift({ id: "-1", label: t("Tất cả") });
+      return result;
+    });
+    const userGroups = V(() => serverGroups.value.filter(group => Number(group.groupId) > 0)
+      .slice().sort((a, b) => Number(a.order || 0) - Number(b.order || 0)));
     const currentLayout = V(() => layoutRef.value === "list" ? "list" : "grid");
 
-    function matchesTab(book, tab) {
+    function matchesGroupId(book, groupValue) {
+      const id = Number(groupValue);
       const type = Number(book.type || 0);
-      if (tab === "all") return true;
-      if (tab === "text") return (type & 64) === 0;
-      if (tab === "image") return (type & 64) !== 0;
-      if (tab === "done") {
-        const total = Number(book.totalChapterNum || 0);
-        return total > 0 && Number(book.durChapterIndex || 0) >= total - 1;
-      }
+      const total = Number(book.totalChapterNum || 0);
+      const durIndex = Number(book.durChapterIndex || 0);
+      const durPos = Number(book.durChapterPos || 0);
+      const group = Number(book.group || 0);
+      if (id === -1) return true;
+      if (id === -8) return (type & 8) !== 0;
+      if (id === -7) return (type & 64) !== 0;
+      if (id === -2) return (type & 256) !== 0;
+      if (id === -3) return (type & 32) !== 0;
+      if (id === -6) return (type & 4) !== 0;
+      if (id === -11) return (type & 16) !== 0;
+      if (id === -20) return total > 0 && durIndex > 0 && durIndex < total - 1;
+      if (id === -21) return durIndex === 0 && durPos === 0;
+      if (id === -22) return total > 0 && durIndex >= total - 1;
+      if (id === -23) return total > 0 && durIndex >= total - 1 && Boolean(book.canUpdate);
+      if (id === -24) return total > 0 && durIndex >= total - 1 && !book.canUpdate;
+      if (id === -4) return (type & 292) === 0 && (group & 2147483647) === 0;
+      if (id === -5) return (type & 256) !== 0 && (group & 2147483647) === 0;
+      if (id > 0) return (group & id) > 0;
       return true;
+    }
+
+    function matchesTab(book, tab) {
+      return matchesGroupId(book, tab);
+    }
+
+    function ensureActiveTab() {
+      const list = tabs.value;
+      if (!list.some(group => group.id === activeTab.value)) {
+        activeTab.value = list.length ? list[0].id : "-1";
+      }
     }
 
     function toast(message, type) {
@@ -151,6 +213,17 @@ const Component = G({
       } finally {
         ready.value = true;
       }
+      try {
+        const response = await http.get("getBookGroups");
+        if (response.data && response.data.isSuccess && Array.isArray(response.data.data)) {
+          serverGroups.value = response.data.data.filter(group => group && group.groupId !== undefined);
+        } else {
+          serverGroups.value = [];
+        }
+      } catch (error) {
+        serverGroups.value = [];
+      }
+      ensureActiveTab();
     }
 
     function refreshShelf() {
@@ -353,6 +426,98 @@ const Component = G({
       else selected.value = [...selected.value, bookUrl];
     }
 
+    function promptGroupName(title, initial, onConfirm) {
+      he.prompt(t("Tên nhóm"), title, {
+        confirmButtonText: t("Lưu"),
+        cancelButtonText: t("Hủy"),
+        inputValue: initial || "",
+        inputPlaceholder: t("Tên nhóm")
+      }).then(result => {
+        const name = String(result && result.value !== undefined ? result.value : "").trim();
+        if (!name) {
+          toast(t("Tên nhóm không được để trống"), "warning");
+          return;
+        }
+        onConfirm(name);
+      }).catch(() => {});
+    }
+
+    async function persistServerGroup(group, okMessage) {
+      buttonBusy.value = true;
+      try {
+        const response = await http.post("saveBookGroup", group);
+        if (!response.data || !response.data.isSuccess) {
+          throw new Error((response.data && response.data.errorMsg) || t("Không lưu được nhóm"));
+        }
+        modal.value = "";
+        await reload();
+        toast(okMessage || t("Đã lưu"));
+      } catch (error) {
+        toast(error instanceof Error ? error.message : t("Không lưu được nhóm"), "error");
+      } finally {
+        buttonBusy.value = false;
+      }
+    }
+
+    function addServerGroup() {
+      promptGroupName(t("Thêm nhóm"), "", name => {
+        persistServerGroup({ groupId: 0, groupName: name, enableRefresh: true, show: true, bookSort: -1, isPrivate: false }, t("Đã thêm nhóm"));
+      });
+    }
+
+    function renameServerGroup(group) {
+      promptGroupName(t("Đổi tên nhóm"), group.groupName || "", name => {
+        persistServerGroup({ ...group, groupName: name }, t("Đã lưu"));
+      });
+    }
+
+    function toggleServerGroupShow(group) {
+      persistServerGroup({ ...group, show: !(group.show !== false) }, t("Đã lưu"));
+    }
+
+    async function deleteServerGroup(group) {
+      if (!window.confirm(`${t("Xóa nhóm")} ${group.groupName || ""}?`)) return;
+      buttonBusy.value = true;
+      try {
+        const response = await http.post("deleteBookGroup", group);
+        if (!response.data || !response.data.isSuccess) {
+          throw new Error((response.data && response.data.errorMsg) || t("Không xóa được nhóm"));
+        }
+        modal.value = "";
+        await reload();
+        toast(t("Đã xóa"));
+      } catch (error) {
+        toast(error instanceof Error ? error.message : t("Không xóa được nhóm"), "error");
+      } finally {
+        buttonBusy.value = false;
+      }
+    }
+
+    async function moveSelectedTo(groupId) {
+      const list = shelf.value.filter(book => selected.value.includes(book.bookUrl));
+      if (!list.length) return;
+      buttonBusy.value = true;
+      let fail = 0;
+      try {
+        for (const book of list) {
+          busy.value = `${t("Đang chuyển nhóm")}: ${book.name || ""}`;
+          try {
+            const response = await http.post("saveBook", { ...book, group: groupId });
+            if (!response.data || !response.data.isSuccess) fail++;
+          } catch (error) {
+            fail++;
+          }
+        }
+        modal.value = "";
+        selected.value = [];
+        await reload();
+        toast(fail ? `${t("Lỗi")}: ${fail}` : t("Đã chuyển nhóm"));
+      } finally {
+        busy.value = "";
+        buttonBusy.value = false;
+      }
+    }
+
     function enterSelectMode() {
       menuOpen.value = false;
       selectMode.value = true;
@@ -452,7 +617,7 @@ const Component = G({
 
     function renderChips() {
       return o("div", { class: "shelf-chips-row" }, [
-        o("div", { class: "shelf-chips", role: "tablist" }, visibleTabs.value.map(group => o("button", {
+        o("div", { class: "shelf-chips", role: "tablist" }, tabs.value.map(group => o("button", {
           key: group.id,
           type: "button",
           role: "tab",
@@ -518,6 +683,7 @@ const Component = G({
       return o("div", { class: "shelf-selection-bar" }, [
         o("span", { class: "shelf-selection-count" }, `${t("Đã chọn")}: ${selected.value.length}`),
         o("button", { type: "button", class: "shelf-btn", onClick: selectAllVisible }, allSelected ? t("Bỏ chọn tất cả") : t("Chọn tất cả")),
+        userGroups.value.length ? o("button", { type: "button", class: "shelf-btn", disabled: !selected.value.length || buttonBusy.value, onClick: () => { modal.value = "move"; } }, [IconGroups(), o("span", null, t("Nhóm"))]) : false,
         o("button", { type: "button", class: "shelf-btn danger", disabled: !selected.value.length || buttonBusy.value, onClick: deleteSelected }, [IconDelete(), o("span", null, t("Xóa"))]),
         o("button", { type: "button", class: "shelf-btn", onClick: exitSelectMode }, t("Xong"))
       ]);
@@ -537,7 +703,7 @@ const Component = G({
         return o("div", { class: "shelf-empty" }, [
           o("h2", null, hasShelf ? t("Không tìm thấy sách") : t("Giá sách đang trống")),
           o("p", null, hasShelf ? t("Thử một tên sách hoặc tác giả khác.") : t("Thêm sách trong ứng dụng để đọc tại đây.")),
-          !hasShelf && !isWeb ? o("button", { type: "button", class: "shelf-btn primary", onClick: () => router.push("/discovery") }, t("Khám phá")) : false
+          !hasShelf ? o("button", { type: "button", class: "shelf-btn primary", onClick: () => router.push("/discovery") }, t("Khám phá")) : false
         ]);
       }
       return o("div", { class: "shelf-list", "data-layout": currentLayout.value }, filteredBooks.value.map(renderBookCard));
@@ -593,7 +759,40 @@ const Component = G({
 
     function renderGroupsModal() {
       if (modal.value !== "groups") return false;
-      const options = ALL_GROUPS.filter(group => group.id !== "all");
+      if (serverGroups.value.length) {
+        const sorted = serverGroups.value.slice().sort((a, b) => Number(a.order || 0) - Number(b.order || 0));
+        return o("div", { class: "shelf-modal-backdrop", onClick: closeModal }, [
+          o("div", { class: "shelf-modal", role: "dialog", "aria-modal": "true", onClick: event => event.stopPropagation() }, [
+            o("h2", null, t("Quản lý nhóm")),
+            o("p", { class: "shelf-modal-hint" }, t("Bật hiển thị hoặc chỉnh sửa nhóm sách.")),
+            o("div", { class: "shelf-groups-list" }, sorted.map(group => {
+              const id = Number(group.groupId);
+              const label = id < 0 ? t(SYSTEM_LABELS[String(id)] || group.groupName || String(id)) : (group.groupName || String(id));
+              return o("div", { key: String(group.groupId), class: "shelf-modal-row shelf-group-row" }, [
+                o("label", { class: "shelf-group-show" }, [
+                  o("input", {
+                    type: "checkbox",
+                    class: "shelf-checkbox",
+                    checked: group.show !== false,
+                    disabled: buttonBusy.value,
+                    onChange: () => toggleServerGroupShow(group)
+                  }),
+                  o("span", null, label)
+                ]),
+                id > 0 ? o("div", { class: "shelf-group-actions" }, [
+                  o("button", { type: "button", class: "shelf-btn", disabled: buttonBusy.value, onClick: () => renameServerGroup(group) }, t("Đổi tên")),
+                  o("button", { type: "button", class: "shelf-btn danger", disabled: buttonBusy.value, onClick: () => deleteServerGroup(group) }, t("Xóa"))
+                ]) : false
+              ]);
+            })),
+            o("button", { type: "button", class: "shelf-btn", disabled: buttonBusy.value, onClick: addServerGroup }, [IconGroups(), o("span", null, t("Thêm nhóm"))]),
+            o("div", { class: "shelf-modal-actions" }, [
+              o("button", { type: "button", class: "shelf-btn primary", onClick: closeModal }, t("Xong"))
+            ])
+          ])
+        ]);
+      }
+      const options = ALL_GROUPS.filter(group => group.id !== "-1");
       return o("div", { class: "shelf-modal-backdrop", onClick: closeModal }, [
         o("div", { class: "shelf-modal", role: "dialog", "aria-modal": "true", onClick: event => event.stopPropagation() }, [
           o("h2", null, t("Quản lý nhóm")),
@@ -610,6 +809,29 @@ const Component = G({
           o("div", { class: "shelf-modal-actions" }, [
             o("button", { type: "button", class: "shelf-btn", onClick: closeModal }, t("Hủy")),
             o("button", { type: "button", class: "shelf-btn primary", onClick: saveGroups }, t("Lưu"))
+          ])
+        ])
+      ]);
+    }
+
+    function renderMoveModal() {
+      if (modal.value !== "move") return false;
+      return o("div", { class: "shelf-modal-backdrop", onClick: closeModal }, [
+        o("div", { class: "shelf-modal", role: "dialog", "aria-modal": "true", onClick: event => event.stopPropagation() }, [
+          o("h2", null, t("Chuyển nhóm")),
+          o("p", { class: "shelf-modal-hint" }, `${t("Đã chọn")}: ${selected.value.length}`),
+          userGroups.value.length ? o("div", { class: "shelf-groups-list" }, [
+            o("button", { type: "button", class: "shelf-option shelf-group-option", disabled: buttonBusy.value, onClick: () => moveSelectedTo(0) }, t("Bỏ nhóm")),
+            userGroups.value.map(group => o("button", {
+              key: String(group.groupId),
+              type: "button",
+              class: "shelf-option shelf-group-option",
+              disabled: buttonBusy.value,
+              onClick: () => moveSelectedTo(Number(group.groupId))
+            }, group.groupName || String(group.groupId)))
+          ]) : o("p", { class: "shelf-modal-hint" }, t("Chưa có nhóm. Hãy thêm nhóm trong Quản lý nhóm.")),
+          o("div", { class: "shelf-modal-actions" }, [
+            o("button", { type: "button", class: "shelf-btn", onClick: closeModal }, t("Hủy"))
           ])
         ])
       ]);
@@ -674,7 +896,8 @@ const Component = G({
         renderLayoutModal(),
         renderGroupsModal(),
         renderUrlModal(),
-        renderManageModal()
+        renderManageModal(),
+        renderMoveModal()
       ].filter(Boolean));
     };
   }
