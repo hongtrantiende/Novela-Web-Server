@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Novela Web</title>
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(location.search);
+        var server = params.get("server") || params.get("url");
+        if (server) {
+          var parsed = new URL(server);
+          if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+            localStorage.setItem("remoteUrl", parsed.toString());
+          }
+        }
+      } catch (e) {}
+      location.replace("./vue/index.html" + location.search + location.hash);
+    })();
+  </script>
+</head>
+<body><noscript><p><a href="vue/index.html#/">Mở Tủ sách Novela Web</a>. Bật JavaScript để sử dụng thư viện.</p></noscript></body>
+</html>
