@@ -1,6 +1,5 @@
 import{d as _e,_ as be,o as u,b as i,u as e,e as o,j as O,t as l,h as se,k as ne,g as v,n as ke,F as H,f as W,r as f,I as xe,c as V,x as J,y as Ce,s as Te,m as Be,A as ge,af as Ke,z as le}from"./vendor-BCnaHJBO.js";
 import{t,_ as $e,l as Y,g as Ue}from"./index-BXNDThpy.js";
-import{l as layoutRef}from"./ViewToggle.vue_vue_type_script_setup_true_lang-ZkCQ3GIc.js";
 import{g as loadBooksApi,a as loadSourcesApi,b as loadCategoriesApi,c as coverUrl}from"./discovery-6xBu_wlg.js";
 
 const icon = (paths, cls) => o("svg", { viewBox: "0 0 24 24", width: "24", height: "24", fill: "currentColor", "aria-hidden": "true", class: cls || null }, paths.map(d => o("path", { d })));
@@ -15,6 +14,7 @@ const IconRefresh = () => icon(["M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 
 const IconList = () => icon(["M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"]);
 const IconBook = () => icon(["M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"]);
 const IconGrid = () => icon(["M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"]);
+const IconCheck = () => icon(["M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"]);
 
 const Component = _e({
   __name: "BookDiscovery",
@@ -39,8 +39,14 @@ const Component = _e({
     const loadingBooks = f(false);
     const booksError = f("");
     const loadingCategories = f(false);
+    const sheet = f("");
+    const sheetQuery = f("");
     const translateOn = f(localStorage.getItem("legadoTranslateChineseVietnamese") !== "false");
-    const currentLayout = V(() => layoutRef.value === "list" ? "list" : "grid");
+    const exploreLayout = f(localStorage.getItem("legadoExploreLayout") === "list" ? "list" : "grid");
+    const gridCount = f((() => {
+      const saved = parseInt(localStorage.getItem("legadoExploreGridCount") || "3", 10);
+      return Number.isFinite(saved) ? Math.min(10, Math.max(1, saved)) : 3;
+    })());
     let alive = true;
 
     const selectedSource = V(() => sources.value.find(item => item.id === selectedSourceId.value));
@@ -70,8 +76,18 @@ const Component = _e({
         return `${source.name} ${source.group || ""}`.toLocaleLowerCase().includes(keyword);
       });
     });
+    const filteredSheetSources = V(() => {
+      const keyword = sheetQuery.value.trim().toLocaleLowerCase();
+      if (!keyword) return sources.value;
+      return sources.value.filter(source => `${source.name || ""} ${source.group || ""}`.toLocaleLowerCase().includes(keyword));
+    });
     const groupLabel = V(() => selectedGroup.value || t("Tất cả"));
     const availableCategories = V(() => categories.value.filter(item => item.available && item.id));
+    const filteredSheetCategories = V(() => {
+      const keyword = sheetQuery.value.trim().toLocaleLowerCase();
+      if (!keyword) return availableCategories.value;
+      return availableCategories.value.filter(item => String(item.title || "").toLocaleLowerCase().includes(keyword));
+    });
 
     async function loadSources() {
       loadingSources.value = true;
@@ -93,26 +109,30 @@ const Component = _e({
       loadingCategories.value = true;
       booksError.value = "";
       books.value = [];
+      categories.value = [];
+      selectedCategoryId.value = "";
       page.value = 1;
       hasMore.value = false;
+      let firstId = "";
       try {
         const list = await loadCategoriesApi(selectedSourceId.value);
         if (!alive) return;
         categories.value = Array.isArray(list) ? list : [];
         const first = categories.value.find(item => item.available && item.id);
         selectedCategoryId.value = first ? first.id : "";
-        if (first) await loadBooks(1);
+        firstId = selectedCategoryId.value;
       } catch (error) {
         if (!alive) return;
         booksError.value = error instanceof Error && error.name !== "AxiosError" ? error.message : t("Không tải được Khám phá. Hãy thử lại.");
       } finally {
         if (alive) loadingCategories.value = false;
       }
+      if (alive && firstId) await loadBooks(1);
     }
 
-    async function loadBooks(nextPage) {
+    async function loadBooks(targetPage) {
       if (!selectedSourceId.value) return;
-      const targetPage = nextPage || 1;
+      const nextPage = targetPage || 1;
       loadingBooks.value = true;
       booksError.value = "";
       try {
@@ -120,12 +140,13 @@ const Component = _e({
           sourceId: selectedSourceId.value,
           categoryId: activeQuery.value ? undefined : selectedCategoryId.value || undefined,
           query: activeQuery.value || undefined,
-          page: targetPage,
+          page: nextPage,
           limit: 30
         });
         if (!alive) return;
-        books.value = result && Array.isArray(result.books) ? result.books : [];
-        page.value = result && result.page ? result.page : targetPage;
+        const list = result && Array.isArray(result.books) ? result.books : [];
+        books.value = nextPage > 1 ? books.value.concat(list) : list;
+        page.value = result && result.page ? result.page : nextPage;
         hasMore.value = Boolean(result && result.hasMore);
       } catch (error) {
         if (!alive) return;
@@ -142,6 +163,14 @@ const Component = _e({
       activeQuery.value = "";
       searchOpen.value = false;
       menuOpen.value = false;
+      sheet.value = "";
+      sheetQuery.value = "";
+      categories.value = [];
+      selectedCategoryId.value = "";
+      books.value = [];
+      page.value = 1;
+      hasMore.value = false;
+      booksError.value = "";
       loadCategories();
     }
 
@@ -149,6 +178,8 @@ const Component = _e({
       viewMode.value = "sources";
       searchOpen.value = false;
       menuOpen.value = false;
+      sheet.value = "";
+      sheetQuery.value = "";
     }
 
     function toggleTranslate() {
@@ -162,21 +193,29 @@ const Component = _e({
     function submitSearch() {
       if (viewMode.value !== "content") return;
       activeQuery.value = queryInput.value.trim();
-      if (!activeQuery.value && !selectedCategoryId.value && availableCategories.value.length) {
-        selectedCategoryId.value = availableCategories.value[0].id;
-      }
       loadBooks(1);
     }
 
-    function chooseCategory(event) {
-      selectedCategoryId.value = event.target.value;
+    function chooseCategory(item) {
+      selectedCategoryId.value = item.id;
       activeQuery.value = "";
       queryInput.value = "";
       loadBooks(1);
     }
 
     function toggleLayout() {
-      layoutRef.value = currentLayout.value === "grid" ? "list" : "grid";
+      exploreLayout.value = exploreLayout.value === "grid" ? "list" : "grid";
+      try {
+        localStorage.setItem("legadoExploreLayout", exploreLayout.value);
+      } catch (error) {}
+    }
+
+    function setGridCount(value) {
+      const next = Math.min(10, Math.max(1, value));
+      gridCount.value = next;
+      try {
+        localStorage.setItem("legadoExploreGridCount", String(next));
+      } catch (error) {}
     }
 
     function toggleSearch() {
@@ -186,11 +225,30 @@ const Component = _e({
       }
     }
 
+    function openSheet(name) {
+      menuOpen.value = false;
+      sheetQuery.value = "";
+      sheet.value = name;
+    }
+
+    function closeSheet() {
+      sheet.value = "";
+      sheetQuery.value = "";
+    }
+
     function openBook(book) {
       router.push({ name: "discoveryBook", params: { id: book.id } });
     }
 
     const closeMenu = () => { menuOpen.value = false; };
+    function onScroll() {
+      if (viewMode.value !== "content" || loadingBooks.value || loadingCategories.value) return;
+      if (!hasMore.value || booksError.value || !books.value.length) return;
+      const doc = document.documentElement;
+      if (window.innerHeight + window.scrollY >= doc.scrollHeight - 260) {
+        loadBooks(page.value + 1);
+      }
+    }
     Be(() => {
       document.title = t("Khám phá");
       if (Ue()) {
@@ -199,10 +257,12 @@ const Component = _e({
       }
       loadSources();
       document.addEventListener("click", closeMenu);
+      window.addEventListener("scroll", onScroll, { passive: true });
     });
     be(() => {
       alive = false;
       document.removeEventListener("click", closeMenu);
+      window.removeEventListener("scroll", onScroll);
     });
 
     function actionButton(label, iconFn, active, handler, extraClass) {
@@ -303,70 +363,111 @@ const Component = _e({
 
     function renderBookCard(book) {
       const link = Te("router-link");
+      const isGrid = exploreLayout.value === "grid";
+      const cover = o("div", { class: "cover-placeholder" }, [
+        book.hasCover ? o("img", {
+          src: coverUrl(book.id),
+          alt: "",
+          loading: "lazy",
+          onError: event => { event.target.style.visibility = "hidden"; }
+        }) : o("span", { "aria-hidden": "true" }, "▤"),
+        book.reader ? o("span", { class: "discover-shelf-mark", "aria-label": t("Đã có trong giá sách"), title: t("Đã có trong giá sách") }, [IconCheck()]) : false
+      ]);
+      const tags = [book.kind, book.wordCount].filter(Boolean);
+      const description = isGrid
+        ? o("div", { class: "book-description" }, [o("h3", null, book.name)])
+        : o("div", { class: "book-description" }, [
+            o("h3", null, book.name),
+            o("p", { class: "muted" }, book.author || t("Chưa rõ tác giả")),
+            book.latestChapterTitle
+              ? o("p", { class: "muted book-meta" }, `${t("Mới nhất")}: ${book.latestChapterTitle}`)
+              : false,
+            book.intro ? o("p", { class: "book-intro" }, book.intro) : false,
+            tags.length
+              ? o("div", { class: "discover-book-tags" }, tags.map(tag => o("span", { class: "discover-book-tag" }, tag)))
+              : false,
+            book.reader ? o("div", { class: "book-footer" }, [o("span", { class: "shelf-badge" }, t("Đã có trong giá sách"))]) : false
+          ]);
       return J(link, {
         key: book.id,
         class: "discovery-book",
         to: { name: "discoveryBook", params: { id: book.id } },
         "aria-label": `${t("Xem")} ${book.name}`
       }, {
-        default: Ce(() => [
-          o("div", { class: "cover-placeholder" }, [
-            book.hasCover ? o("img", {
-              src: coverUrl(book.id),
-              alt: "",
-              loading: "lazy",
-              onError: event => { event.target.style.visibility = "hidden"; }
-            }) : o("span", { "aria-hidden": "true" }, "▤")
-          ]),
-          o("div", { class: "book-description" }, [
-            o("h3", null, book.name),
-            o("p", { class: "muted" }, book.author || t("Chưa rõ tác giả")),
-            o("p", { class: "muted book-meta" }, [book.kind, book.wordCount].filter(Boolean).join(" · ")),
-            book.intro ? o("p", { class: "book-intro" }, book.intro) : false,
-            o("div", { class: "book-footer" }, [
-              book.reader ? o("span", { class: "shelf-badge" }, t("Đã có trong giá sách")) :
-                book.latestChapterTitle ? o("p", { class: "muted" }, `${t("Mới nhất")}: ${book.latestChapterTitle}`) : false
-            ])
-          ])
-        ]),
+        default: Ce(() => [cover, description]),
         _: 1
       });
     }
 
+    function renderCategoryTabs() {
+      if (loadingCategories.value) return false;
+      if (!availableCategories.value.length) return false;
+      return o("div", { class: "discover-tabs-row" }, [
+        o("div", { class: "discover-tabs", role: "tablist", "aria-label": t("Danh mục") },
+          availableCategories.value.map(item => o("button", {
+            key: item.id,
+            type: "button",
+            role: "tab",
+            "aria-selected": selectedCategoryId.value === item.id && !activeQuery.value ? "true" : "false",
+            class: le(["discover-tab", selectedCategoryId.value === item.id && !activeQuery.value ? "active" : ""]),
+            onClick: () => chooseCategory(item)
+          }, item.title))
+        ),
+        o("button", {
+          type: "button",
+          class: "discover-tab-more",
+          "aria-label": t("Chọn hoặc tìm danh mục"),
+          title: t("Chọn hoặc tìm danh mục"),
+          onClick: event => {
+            event.stopPropagation();
+            openSheet("categories");
+          }
+        }, [IconList()])
+      ]);
+    }
+
     function renderContent() {
       const source = selectedSource.value;
-      const top = o("div", { class: "discover-content-top" }, [
-        o("label", { class: "category-dropdown" }, [
-          o("span", { class: "category-title discover-label" }, [IconList(), o("span", null, t("Thể loại"))]),
-          o("select", {
-            value: selectedCategoryId.value,
-            disabled: !availableCategories.value.length || loadingBooks.value,
-            onChange: chooseCategory
-          }, availableCategories.value.map(item => o("option", { key: item.id, value: item.id }, item.title)))
-        ]),
-        source && !source.canSearch ? o("span", { class: "muted" }, t("Nguồn chưa hỗ trợ tìm kiếm.")) : false
-      ]);
       const list = loadingCategories.value
         ? o("p", { class: "muted discover-status" }, t("Đang tải danh mục…"))
-        : loadingBooks.value
+        : loadingBooks.value && !books.value.length
           ? o("p", { class: "muted discover-status" }, t("Đang tải truyện…"))
-          : booksError.value
+          : booksError.value && !books.value.length
             ? o("div", { class: "empty-state", role: "alert" }, [
                 o("p", null, booksError.value),
-                textButton(t("Thử lại"), IconRefresh, { onClick: () => loadBooks(page.value) }),
+                textButton(t("Thử lại"), IconRefresh, { onClick: () => loadBooks(1) }),
                 textButton(t("Tải lại danh mục"), IconList, { onClick: loadCategories })
               ])
-            : books.value.length
-              ? o("div", { class: "discovery-grid", "data-layout": currentLayout.value }, books.value.map(renderBookCard))
-              : o("p", { class: "muted discover-status" }, activeQuery.value
-                  ? t("Chưa tìm thấy truyện. Thử từ khóa khác.")
-                  : t("Nguồn chưa có truyện trong danh mục này."));
-      const pagination = books.value.length && !loadingBooks.value ? o("div", { class: "pagination", "aria-label": t("Phân trang") }, [
-        textButton(t("Trang trước"), IconBack, { disabled: page.value <= 1, onClick: () => loadBooks(page.value - 1) }),
-        o("span", null, `${t("Trang")} ${page.value}`),
-        textButton(t("Trang sau"), IconForward, { disabled: !hasMore.value, onClick: () => loadBooks(page.value + 1) })
-      ]) : false;
+            : !availableCategories.value.length && !activeQuery.value
+              ? o("div", { class: "empty-state" }, [
+                  o("p", null, t("Nguồn sách chưa có danh mục khám phá")),
+                  textButton(t("Thử lại"), IconRefresh, { onClick: loadCategories })
+                ])
+              : books.value.length
+                ? o("div", {
+                    class: "discovery-grid",
+                    "data-layout": exploreLayout.value,
+                    style: { "--grid-count": String(gridCount.value) }
+                  }, books.value.map(renderBookCard))
+                : o("p", { class: "muted discover-status" }, activeQuery.value
+                    ? t("Chưa tìm thấy truyện. Thử từ khóa khác.")
+                    : t("Nguồn chưa có truyện trong danh mục này."));
+      const footer = books.value.length
+        ? booksError.value
+          ? o("div", { class: "empty-state discover-footer-error", role: "alert" }, [
+              o("p", null, booksError.value),
+              textButton(t("Thử lại"), IconRefresh, { onClick: () => loadBooks(page.value + 1) })
+            ])
+          : loadingBooks.value
+            ? o("p", { class: "muted discover-status" }, t("Đang tải thêm…"))
+            : hasMore.value
+              ? o("div", { class: "discover-loadmore" }, [
+                  textButton(t("Tải thêm"), IconForward, { onClick: () => loadBooks(page.value + 1) })
+                ])
+              : false
+        : false;
       return o("section", { class: "discover-content", "aria-label": t("Danh sách truyện") }, [
+        renderCategoryTabs(),
         o("div", { class: "results-heading" }, [
           o("h2", null, activeQuery.value ? `${t("Kết quả cho")} “${activeQuery.value}”` : t("Truyện trong nguồn")),
           activeQuery.value ? textButton(t("Xem danh mục"), IconBook, {
@@ -375,11 +476,90 @@ const Component = _e({
               queryInput.value = "";
               loadBooks(1);
             }
-          }) : false
+          }) : false,
+          source && !source.canSearch ? o("span", { class: "muted" }, t("Nguồn chưa hỗ trợ tìm kiếm.")) : false
         ]),
-        top,
         list,
-        pagination
+        footer
+      ]);
+    }
+
+    function renderSourceSheet() {
+      const isGrid = exploreLayout.value === "grid";
+      return [
+        o("div", { class: "discover-sheet-section" }, [
+          o("button", { type: "button", class: "discover-sheet-layout-btn", onClick: toggleLayout }, [
+            isGrid ? IconGrid() : IconList(),
+            o("span", null, isGrid ? t("Lưới") : t("Danh sách"))
+          ]),
+          isGrid ? o("div", { class: "discover-sheet-stepper" }, [
+            o("button", { type: "button", "aria-label": t("Giảm số cột"), disabled: gridCount.value <= 1, onClick: () => setGridCount(gridCount.value - 1) }, "-"),
+            o("span", null, `${t("Số cột lưới")}: ${gridCount.value}`),
+            o("button", { type: "button", "aria-label": t("Tăng số cột"), disabled: gridCount.value >= 10, onClick: () => setGridCount(gridCount.value + 1) }, "+")
+          ]) : false
+        ]),
+        o("input", {
+          type: "search",
+          class: "discover-sheet-input",
+          value: sheetQuery.value,
+          placeholder: t("Tìm nguồn…"),
+          onInput: event => { sheetQuery.value = event.target.value; }
+        }),
+        o("div", { class: "discover-sheet-list" },
+          filteredSheetSources.value.length
+            ? filteredSheetSources.value.map(source => o("button", {
+                key: source.id,
+                type: "button",
+                class: le(["discover-sheet-item", source.id === selectedSourceId.value ? "active" : ""]),
+                onClick: () => openSource(source)
+              }, source.name))
+            : o("p", { class: "muted discover-sheet-empty" }, t("Không có nguồn Khám phá."))
+        )
+      ];
+    }
+
+    function renderCategorySheet() {
+      return [
+        o("input", {
+          type: "search",
+          class: "discover-sheet-input",
+          value: sheetQuery.value,
+          placeholder: t("Chọn hoặc tìm danh mục"),
+          onInput: event => { sheetQuery.value = event.target.value; }
+        }),
+        o("div", { class: "discover-sheet-list" },
+          filteredSheetCategories.value.length
+            ? filteredSheetCategories.value.map(item => o("button", {
+                key: item.id,
+                type: "button",
+                class: le(["discover-sheet-item", item.id === selectedCategoryId.value && !activeQuery.value ? "active" : ""]),
+                onClick: () => {
+                  chooseCategory(item);
+                  closeSheet();
+                }
+              }, item.title))
+            : o("p", { class: "muted discover-sheet-empty" }, t("Không tìm thấy danh mục"))
+        )
+      ];
+    }
+
+    function renderSheet() {
+      if (!sheet.value) return false;
+      const isSources = sheet.value === "sources";
+      return o("div", { class: "discover-sheet-backdrop", onClick: closeSheet }, [
+        o("div", {
+          class: "discover-sheet",
+          role: "dialog",
+          "aria-modal": "true",
+          "aria-label": isSources ? t("Chọn nguồn") : t("Chọn hoặc tìm danh mục"),
+          onClick: event => event.stopPropagation()
+        }, [
+          o("div", { class: "discover-sheet-head" }, [
+            o("h2", null, isSources ? t("Chọn nguồn") : t("Chọn hoặc tìm danh mục")),
+            o("button", { type: "button", class: "discover-sheet-close", "aria-label": t("Đóng"), onClick: closeSheet }, "×")
+          ]),
+          isSources ? renderSourceSheet() : renderCategorySheet()
+        ])
       ]);
     }
 
@@ -392,25 +572,34 @@ const Component = _e({
               viewMode.value === "content" && selectedSource.value ? selectedSource.value.name : groupLabel.value)
           ]),
           o("div", { class: "discover-actions" }, [
-            actionButton(t("Tìm kiếm"), IconSearch, searchOpen.value, toggleSearch),
-            actionButton(t("Dịch Trung → Việt"), IconTranslate, translateOn.value, toggleTranslate),
-            actionButton(currentLayout.value === "grid" ? t("Hiển thị dạng danh sách") : t("Hiển thị dạng lưới"), currentLayout.value === "grid" ? IconList : IconGrid, false, toggleLayout, "discover-layout"),
-            actionButton(viewMode.value === "sources" ? t("Nội dung nguồn") : t("Danh sách nguồn"), IconSwap, viewMode.value === "content", () => {
-              if (viewMode.value === "sources") {
-                if (selectedSource.value) {
-                  viewMode.value = "content";
-                  loadCategories();
-                } else if (filteredSources.value.length) {
-                  openSource(filteredSources.value[0]);
-                }
-              } else {
-                backToSources();
-              }
-            }),
-            actionButton(t("Tùy chọn nhóm"), IconMore, menuOpen.value, event => {
-              event.stopPropagation();
-              menuOpen.value = !menuOpen.value;
-            }, "discover-more")
+            viewMode.value === "content"
+              ? actionButton(t("Dịch Trung → Việt"), IconTranslate, translateOn.value, toggleTranslate)
+              : actionButton(t("Tìm kiếm"), IconSearch, searchOpen.value, toggleSearch),
+            viewMode.value === "content"
+              ? actionButton(t("Tìm kiếm"), IconSearch, searchOpen.value, toggleSearch)
+              : actionButton(t("Dịch Trung → Việt"), IconTranslate, translateOn.value, toggleTranslate),
+            viewMode.value === "content"
+              ? actionButton(exploreLayout.value === "grid" ? t("Hiển thị dạng danh sách") : t("Hiển thị dạng lưới"),
+                  exploreLayout.value === "grid" ? IconList : IconGrid, false, toggleLayout, "discover-layout")
+              : false,
+            viewMode.value === "sources"
+              ? actionButton(t("Nội dung nguồn"), IconSwap, false, () => {
+                  if (selectedSource.value) {
+                    viewMode.value = "content";
+                    loadCategories();
+                  } else if (filteredSources.value.length) {
+                    openSource(filteredSources.value[0]);
+                  }
+                })
+              : actionButton(t("Danh sách nguồn"), IconSwap, true, backToSources),
+            viewMode.value === "sources"
+              ? actionButton(t("Tùy chọn nhóm"), IconMore, menuOpen.value, event => {
+                  event.stopPropagation();
+                  menuOpen.value = !menuOpen.value;
+                }, "discover-more")
+              : actionButton(t("Chọn nguồn"), IconMore, false, event => {
+                  openSheet("sources");
+                }, "discover-more")
           ])
         ]),
         renderMenu()
@@ -418,7 +607,8 @@ const Component = _e({
       renderSearchBar(),
       o("div", { class: "discover-view", key: viewMode.value }, [
         viewMode.value === "sources" ? renderSourceList() : renderContent()
-      ])
+      ]),
+      renderSheet()
     ]);
   }
 });
