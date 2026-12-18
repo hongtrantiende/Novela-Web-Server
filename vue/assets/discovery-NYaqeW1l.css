@@ -62,8 +62,8 @@
 .detail-tags{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 2px;margin:2px 0 0;scrollbar-width:none}
 .detail-tags::-webkit-scrollbar{display:none}
 .detail-tag{flex:none;padding:8px 14px;border-radius:10px;background:var(--hover);color:var(--ink);font-size:14px;font-weight:600;line-height:1.3;white-space:nowrap}
-.detail-action-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 16px;margin:16px 0 0}
-.discovery-page .detail-action-card{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;min-height:104px;padding:18px 6px 12px;border:0;border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;text-align:center}
+.detail-action-grid{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;padding:0 16px;margin:16px 0 0}
+.discovery-page .detail-action-card{flex:0 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:14px 14px 12px;border:0;border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;text-align:center}
 .discovery-page .detail-action-card:hover{background:var(--surface)}
 .detail-action-card:active{transform:scale(.97)}
 .detail-action-icon{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;color:var(--ink)}
@@ -157,7 +157,7 @@
 .detail-source-menu-check svg{width:14px;height:14px;fill:currentColor}
 .detail-source-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:34px 16px 20px}
 .detail-source-empty p{margin:0;font-size:14px;color:var(--ink)}
-@media(max-width:420px){.detail-hero-body{padding:34px 14px 12px;gap:14px}.detail-action-grid{padding:0 12px;gap:6px}.discovery-page .detail-action-card{padding:12px 4px 8px;min-height:90px}.detail-action-label{font-size:12px}.detail-progress,.detail-intro{margin-left:14px;margin-right:14px}.detail-tags{padding-left:12px;padding-right:12px}}
+@media(max-width:420px){.detail-hero-body{padding:34px 14px 12px;gap:14px}.detail-action-grid{padding:0 12px;gap:6px}.discovery-page .detail-action-card{padding:12px 10px 10px}.detail-action-label{font-size:12px}.detail-progress,.detail-intro{margin-left:14px;margin-right:14px}.detail-tags{padding-left:12px;padding-right:12px}}
 
 .explore-show-head{display:flex;align-items:center;gap:6px;min-width:0;flex:1}
 .explore-show-topbar{align-items:center;margin:0 0 10px;min-height:48px}
