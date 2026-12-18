@@ -4,7 +4,7 @@ Static web UI for the Novela MD3 web service, deployed automatically to GitHub P
 
 ## Deploy
 
-Push to `main`. GitHub Actions deploys the site with GitHub Pages (`build_type: workflow`).
+Push to `main`. GitHub Pages builds and publishes the repository root automatically.
 
 URL: https://hongtrantiende.github.io/Novela-Web-Server/
 
