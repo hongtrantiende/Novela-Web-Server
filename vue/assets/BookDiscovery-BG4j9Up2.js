@@ -593,7 +593,13 @@ const Component = _e({
         }) : o("span", { "aria-hidden": "true" }, "▤"),
         book.reader ? o("span", { class: "discover-shelf-mark", "aria-label": t("Đã có trong giá sách"), title: t("Đã có trong giá sách") }, [IconCheck()]) : false
       ]);
-      const tags = [book.kind, book.wordCount].filter(Boolean);
+      const tagParts = [book.kind, book.wordCount]
+        .filter(Boolean)
+        .join(",")
+        .split(/[,;\uFF0C\uFF1B]+/)
+        .map(item => item.trim())
+        .filter(Boolean);
+      const tags = [...new Set(tagParts)].slice(0, 5);
       const description = isGrid
         ? o("div", { class: "book-description" }, [o("h3", null, book.name)])
         : o("div", { class: "book-description" }, [
@@ -604,7 +610,7 @@ const Component = _e({
               : false,
             book.intro ? o("p", { class: "book-intro" }, book.intro) : false,
             tags.length
-              ? o("div", { class: "discover-book-tags" }, tags.map(tag => o("span", { class: "discover-book-tag" }, tag)))
+              ? o("div", { class: "discover-book-tags" }, tags.map((tag, index) => o("span", { key: tag + index, class: "discover-book-tag" }, tag)))
               : false,
             book.reader ? o("div", { class: "book-footer" }, [o("span", { class: "shelf-badge" }, t("Đã có trong giá sách"))]) : false
           ]);
