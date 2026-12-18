@@ -1,5 +1,5 @@
 import BookChapter from "./BookChapter-C95ivZ8f.js";
-import { d as defineComponent, e as createVNode } from "./vendor-BCnaHJBO.js";
+import { d as defineComponent, x as createVNode } from "./vendor-BCnaHJBO.js";
 import "./index-BXNDThpy.js";
 import "./discovery-6xBu_wlg.js";
 import "./loading-7civxPp4.js";
