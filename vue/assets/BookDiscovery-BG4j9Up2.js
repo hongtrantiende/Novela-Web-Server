@@ -15,6 +15,7 @@ const IconList = () => icon(["M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v
 const IconBook = () => icon(["M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"]);
 const IconGrid = () => icon(["M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"]);
 const IconCheck = () => icon(["M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"]);
+const IconFilter = () => icon(["M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z"]);
 
 function computeKindRows(items, maxSpan) {
   const rows = [];
@@ -80,6 +81,7 @@ const Component = _e({
     const sourceQuery = f("");
     const menuOpen = f(false);
     const viewMode = f("sources");
+    const contentFromShow = f(false);
     const selectedSourceId = f("");
     const categories = f([]);
     const selectedCategoryId = f("");
@@ -102,6 +104,7 @@ const Component = _e({
     let alive = true;
 
     const selectedSource = V(() => sources.value.find(item => item.id === selectedSourceId.value));
+    const selectedCategory = V(() => categories.value.find(item => item.id === selectedCategoryId.value));
     const groupOptions = V(() => {
       const seen = new Set();
       const result = [{ value: "", label: t("Tất cả") }];
@@ -161,8 +164,9 @@ const Component = _e({
       }
     }
 
-    async function loadCategories() {
+    async function loadCategories(autoBooks) {
       if (!selectedSourceId.value) return;
+      const loadFirst = autoBooks !== false;
       loadingCategories.value = true;
       booksError.value = "";
       books.value = [];
@@ -175,9 +179,11 @@ const Component = _e({
         const list = await loadCategoriesApi(selectedSourceId.value);
         if (!alive) return;
         categories.value = Array.isArray(list) ? list : [];
-        const first = categories.value.find(item => item.available && item.id);
-        selectedCategoryId.value = first ? first.id : "";
-        firstId = selectedCategoryId.value;
+        if (loadFirst) {
+          const first = categories.value.find(item => item.available && item.id);
+          selectedCategoryId.value = first ? first.id : "";
+          firstId = selectedCategoryId.value;
+        }
       } catch (error) {
         if (!alive) return;
         booksError.value = error instanceof Error && error.name !== "AxiosError" ? error.message : t("Không tải được Khám phá. Hãy thử lại.");
@@ -213,9 +219,12 @@ const Component = _e({
       }
     }
 
-    function openSource(source) {
+    function openSource(source, mode) {
+      if (!source) return;
+      const asContent = mode === "content";
       selectedSourceId.value = source.id;
-      viewMode.value = "content";
+      contentFromShow.value = false;
+      viewMode.value = asContent ? "content" : "categories";
       queryInput.value = "";
       activeQuery.value = "";
       searchOpen.value = false;
@@ -228,10 +237,27 @@ const Component = _e({
       page.value = 1;
       hasMore.value = false;
       booksError.value = "";
-      loadCategories();
+      loadCategories(asContent);
+    }
+
+    function chooseCategoryShow(item) {
+      selectedCategoryId.value = item.id;
+      activeQuery.value = "";
+      queryInput.value = "";
+      contentFromShow.value = true;
+      viewMode.value = "content";
+      books.value = [];
+      booksError.value = "";
+      page.value = 1;
+      hasMore.value = false;
+      loadBooks(1);
+      try {
+        window.scrollTo(0, 0);
+      } catch (error) {}
     }
 
     function backToSources() {
+      contentFromShow.value = false;
       viewMode.value = "sources";
       searchOpen.value = false;
       menuOpen.value = false;
@@ -346,6 +372,7 @@ const Component = _e({
     }
 
     function renderSearchBar() {
+      if (viewMode.value === "categories" || contentFromShow.value) return false;
       const isContent = viewMode.value === "content";
       return o("div", { class: le(["discover-searchbar-wrap", searchOpen.value ? "open" : ""]) }, [
         o("form", {
@@ -410,12 +437,76 @@ const Component = _e({
           key: source.id,
           type: "button",
           class: "discover-source-row",
-          onClick: () => openSource(source)
+          onClick: () => openSource(source, "categories")
         }, [
           o("span", { class: "discover-source-name" }, source.name),
           IconChevron()
         ]))
       );
+    }
+
+    function renderCategories() {
+      const source = selectedSource.value;
+      const sourceName = source ? source.name : t("Chọn nguồn khám phá");
+      const card = o("button", {
+        type: "button",
+        class: "explore-source-card",
+        "aria-label": t("Chọn nguồn khám phá"),
+        onClick: event => {
+          event.stopPropagation();
+          openSheet("sources");
+        }
+      }, [
+        o("span", { class: "explore-source-card-name" }, sourceName),
+        IconChevron()
+      ]);
+      if (loadingCategories.value) {
+        return o("section", { class: "explore-show explore-categories" }, [
+          card,
+          o("p", { class: "muted discover-status" }, t("Đang tải danh mục…"))
+        ]);
+      }
+      if (booksError.value) {
+        return o("section", { class: "explore-show explore-categories" }, [
+          card,
+          o("div", { class: "empty-state", role: "alert" }, [
+            o("p", null, booksError.value),
+            textButton(t("Thử lại"), IconRefresh, { onClick: () => loadCategories(false) })
+          ])
+        ]);
+      }
+      const items = categories.value.filter(item => item && (item.id || item.title));
+      const rows = computeKindRows(items, 6);
+      if (!rows.length) {
+        return o("section", { class: "explore-show explore-categories" }, [
+          card,
+          o("div", { class: "empty-state" }, [
+            o("p", null, t("Nguồn sách chưa có danh mục khám phá")),
+            textButton(t("Thử lại"), IconRefresh, { onClick: () => loadCategories(false) })
+          ])
+        ]);
+      }
+      return o("section", { class: "explore-show explore-categories", "aria-label": t("Danh mục khám phá") }, [
+        card,
+        o("div", { class: "discover-kind-rows explore-kind-rows" }, rows.map((row, rowIndex) => o("div", { key: "row" + rowIndex, class: "discover-kind-row explore-kind-row" },
+          row.map((cell, cellIndex) => {
+            const item = cell.item;
+            const attrs = {
+              key: item.id || ("kind" + rowIndex + "-" + cellIndex),
+              type: "button",
+              class: le(["discover-kind-chip", "explore-kind-chip", item.available ? "" : "static"]),
+              style: { gridColumn: `span ${cell.span}` },
+              title: item.title || ""
+            };
+            if (item.available && item.id) {
+              attrs.onClick = () => chooseCategoryShow(item);
+            } else {
+              attrs.disabled = true;
+            }
+            return o("button", attrs, item.title || "");
+          })
+        )))
+      ]);
     }
 
     function renderBookCard(book) {
@@ -523,9 +614,12 @@ const Component = _e({
                 ])
               : false
         : false;
-      return o("section", { class: "discover-content", "aria-label": t("Danh sách truyện") }, [
-        renderCategoryTabs(),
-        activeQuery.value ? o("div", { class: "results-heading" }, [
+      const isShow = contentFromShow.value;
+      return o("section", { class: le(["discover-content", isShow ? "explore-show-content" : ""]), "aria-label": t("Danh sách truyện") }, [
+        isShow
+          ? o("h1", { class: "explore-show-title" }, selectedCategory.value && selectedCategory.value.title ? selectedCategory.value.title : "")
+          : renderCategoryTabs(),
+        isShow ? false : (activeQuery.value ? o("div", { class: "results-heading" }, [
           o("h2", null, `${t("Kết quả cho")} “${activeQuery.value}”`),
           textButton(t("Xem danh mục"), IconBook, {
             onClick: () => {
@@ -536,7 +630,7 @@ const Component = _e({
           })
         ]) : (source && !source.canSearch && searchOpen.value
           ? o("div", { class: "results-heading" }, [o("span", { class: "muted" }, t("Nguồn chưa hỗ trợ tìm kiếm."))])
-          : false),
+          : false)),
         list,
         footer
       ]);
@@ -576,7 +670,7 @@ const Component = _e({
                 key: source.id,
                 type: "button",
                 class: le(["discover-sheet-item", source.id === selectedSourceId.value ? "active" : ""]),
-                onClick: () => openSource(source)
+                onClick: () => openSource(source, viewMode.value === "content" && !contentFromShow.value ? "content" : "categories")
               }, source.name))
             : o("p", { class: "muted discover-sheet-empty" }, t("Không có nguồn Khám phá."))
         )
@@ -610,7 +704,8 @@ const Component = _e({
                 };
                 if (item.available) {
                   attrs.onClick = () => {
-                    chooseCategory(item);
+                    if (contentFromShow.value || viewMode.value === "categories") chooseCategoryShow(item);
+                    else chooseCategory(item);
                     closeSheet();
                   };
                 } else {
@@ -640,50 +735,91 @@ const Component = _e({
       ]);
     }
 
-    return () => o("main", { class: "discovery-page" }, [
-      o("div", { class: "discover-topbar-wrap" }, [
-        o("header", { class: "discovery-heading discover-topbar" }, [
+    function renderTopbar() {
+      const isSources = viewMode.value === "sources";
+      const isCategories = viewMode.value === "categories";
+      const isShow = viewMode.value === "content" && contentFromShow.value;
+      if (isShow) {
+        return o("header", { class: "discovery-heading discover-topbar explore-show-topbar" }, [
+          o("div", { class: "explore-show-head" }, [
+            actionButton(t("Quay lại danh mục"), IconBack, false, () => {
+              contentFromShow.value = false;
+              viewMode.value = "categories";
+              try {
+                window.scrollTo(0, 0);
+              } catch (error) {}
+            })
+          ]),
+          o("div", { class: "discover-actions" }, [
+            actionButton(exploreLayout.value === "grid" ? t("Hiển thị dạng danh sách") : t("Hiển thị dạng lưới"),
+              exploreLayout.value === "grid" ? IconList : IconGrid, false, toggleLayout, "discover-layout"),
+            actionButton(t("Bộ lọc danh mục"), IconFilter, false, () => openSheet("categories")),
+            o("span", { class: "explore-badge", "aria-label": t("Đang lọc 1 danh mục") }, "1")
+          ])
+        ]);
+      }
+      return o("header", { class: "discovery-heading discover-topbar" }, [
+        o("div", { class: "explore-show-head" }, [
+          isCategories
+            ? actionButton(t("Quay lại danh sách nguồn"), IconBack, false, backToSources)
+            : false,
           o("div", { class: "discover-title" }, [
             o("h1", null, t("Khám phá")),
             o("p", { class: "muted discover-subtitle" },
               viewMode.value === "content" && selectedSource.value ? selectedSource.value.name : groupLabel.value)
-          ]),
-          o("div", { class: "discover-actions" }, [
-            viewMode.value === "content"
-              ? actionButton(t("Dịch Trung → Việt"), IconTranslate, translateOn.value, toggleTranslate)
-              : actionButton(t("Tìm kiếm"), IconSearch, searchOpen.value, toggleSearch),
-            viewMode.value === "content"
-              ? actionButton(t("Tìm kiếm"), IconSearch, searchOpen.value, toggleSearch)
-              : actionButton(t("Dịch Trung → Việt"), IconTranslate, translateOn.value, toggleTranslate),
-            viewMode.value === "content"
-              ? actionButton(exploreLayout.value === "grid" ? t("Hiển thị dạng danh sách") : t("Hiển thị dạng lưới"),
-                  exploreLayout.value === "grid" ? IconList : IconGrid, false, toggleLayout, "discover-layout")
-              : false,
-            viewMode.value === "sources"
-              ? actionButton(t("Nội dung nguồn"), IconSwap, false, () => {
-                  if (selectedSource.value) {
-                    viewMode.value = "content";
-                    loadCategories();
-                  } else if (filteredSources.value.length) {
-                    openSource(filteredSources.value[0]);
-                  }
-                })
-              : actionButton(t("Danh sách nguồn"), IconSwap, true, backToSources),
-            viewMode.value === "sources"
-              ? actionButton(t("Tùy chọn nhóm"), IconMore, menuOpen.value, event => {
-                  event.stopPropagation();
-                  menuOpen.value = !menuOpen.value;
-                }, "discover-more")
-              : actionButton(t("Chọn nguồn"), IconMore, false, event => {
-                  openSheet("sources");
-                }, "discover-more")
           ])
         ]),
+        o("div", { class: "discover-actions" }, [
+          isSources
+            ? actionButton(t("Tìm kiếm"), IconSearch, searchOpen.value, toggleSearch)
+            : false,
+          actionButton(t("Dịch Trung → Việt"), IconTranslate, translateOn.value, toggleTranslate),
+          viewMode.value === "content" && !contentFromShow.value
+            ? actionButton(t("Tìm kiếm"), IconSearch, searchOpen.value, toggleSearch)
+            : false,
+          viewMode.value === "content"
+            ? actionButton(exploreLayout.value === "grid" ? t("Hiển thị dạng danh sách") : t("Hiển thị dạng lưới"),
+                exploreLayout.value === "grid" ? IconList : IconGrid, false, toggleLayout, "discover-layout")
+            : false,
+          isSources
+            ? actionButton(t("Nội dung nguồn"), IconSwap, false, () => {
+                if (selectedSource.value) {
+                  contentFromShow.value = false;
+                  viewMode.value = "content";
+                  loadCategories(true);
+                } else if (filteredSources.value.length) {
+                  openSource(filteredSources.value[0], "content");
+                }
+              })
+            : actionButton(isCategories ? t("Nội dung nguồn") : t("Danh sách nguồn"), IconSwap, !isCategories, () => {
+                if (isCategories) {
+                  if (selectedSource.value) openSource(selectedSource.value, "content");
+                  else backToSources();
+                } else {
+                  backToSources();
+                }
+              }),
+          isSources
+            ? actionButton(t("Tùy chọn nhóm"), IconMore, menuOpen.value, event => {
+                event.stopPropagation();
+                menuOpen.value = !menuOpen.value;
+              }, "discover-more")
+            : actionButton(t("Chọn nguồn"), IconMore, false, event => {
+                event.stopPropagation();
+                openSheet("sources");
+              }, "discover-more")
+        ])
+      ]);
+    }
+
+    return () => o("main", { class: "discovery-page" }, [
+      o("div", { class: "discover-topbar-wrap" }, [
+        renderTopbar(),
         renderMenu()
       ]),
       renderSearchBar(),
-      o("div", { class: "discover-view", key: viewMode.value }, [
-        viewMode.value === "sources" ? renderSourceList() : renderContent()
+      o("div", { class: "discover-view", key: viewMode.value + (contentFromShow.value ? "-show" : "") }, [
+        viewMode.value === "sources" ? renderSourceList() : (viewMode.value === "categories" ? renderCategories() : renderContent())
       ]),
       renderSheet()
     ]);
