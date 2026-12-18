@@ -16,6 +16,58 @@ const IconBook = () => icon(["M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 
 const IconGrid = () => icon(["M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"]);
 const IconCheck = () => icon(["M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"]);
 
+function computeKindRows(items, maxSpan) {
+  const rows = [];
+  let currentRow = [];
+  let currentSpan = 0;
+  const fillTail = () => {
+    if (!currentRow.length) return;
+    const remain = maxSpan - currentSpan;
+    if (remain <= 0) return;
+    const allSame = currentRow.every(cell => cell.span === currentRow[0].span);
+    if (allSame && currentRow.length > 1) {
+      const addEach = Math.floor(remain / currentRow.length);
+      let extra = remain % currentRow.length;
+      for (const cell of currentRow) {
+        cell.span += addEach + (extra > 0 ? 1 : 0);
+        if (extra > 0) extra -= 1;
+      }
+    } else {
+      currentRow[currentRow.length - 1].span += remain;
+    }
+    currentSpan += remain;
+  };
+  for (const item of items) {
+    const style = item.style || {};
+    const wrapBefore = Boolean(style.wrapBefore);
+    const basis = typeof style.basisPercent === "number" ? style.basisPercent : -1;
+    const flexGrow = Number(style.flexGrow) || 0;
+    let span;
+    if (wrapBefore || basis >= 1) span = maxSpan;
+    else if (basis > 0) span = Math.min(maxSpan, Math.max(1, Math.round(maxSpan * basis)));
+    else if (flexGrow > 0) span = 3;
+    else span = 2;
+    if ((wrapBefore && currentRow.length) || currentSpan + span > maxSpan) {
+      fillTail();
+      rows.push(currentRow);
+      currentRow = [];
+      currentSpan = 0;
+    }
+    currentRow.push({ item, span });
+    currentSpan += span;
+    if (currentSpan >= maxSpan) {
+      rows.push(currentRow);
+      currentRow = [];
+      currentSpan = 0;
+    }
+  }
+  if (currentRow.length) {
+    fillTail();
+    rows.push(currentRow);
+  }
+  return rows;
+}
+
 const Component = _e({
   __name: "BookDiscovery",
   setup() {
@@ -85,8 +137,13 @@ const Component = _e({
     const availableCategories = V(() => categories.value.filter(item => item.available && item.id));
     const filteredSheetCategories = V(() => {
       const keyword = sheetQuery.value.trim().toLocaleLowerCase();
-      if (!keyword) return availableCategories.value;
-      return availableCategories.value.filter(item => String(item.title || "").toLocaleLowerCase().includes(keyword));
+      const list = categories.value.filter(item => item && item.id);
+      if (!keyword) return list;
+      return list.filter(item => {
+        const title = String(item.title || "").toLocaleLowerCase();
+        const type = String(item.type || "").toLocaleLowerCase();
+        return title.includes(keyword) || type.includes(keyword);
+      });
     });
 
     async function loadSources() {
@@ -468,17 +525,18 @@ const Component = _e({
         : false;
       return o("section", { class: "discover-content", "aria-label": t("Danh sách truyện") }, [
         renderCategoryTabs(),
-        o("div", { class: "results-heading" }, [
-          o("h2", null, activeQuery.value ? `${t("Kết quả cho")} “${activeQuery.value}”` : t("Truyện trong nguồn")),
-          activeQuery.value ? textButton(t("Xem danh mục"), IconBook, {
+        activeQuery.value ? o("div", { class: "results-heading" }, [
+          o("h2", null, `${t("Kết quả cho")} “${activeQuery.value}”`),
+          textButton(t("Xem danh mục"), IconBook, {
             onClick: () => {
               activeQuery.value = "";
               queryInput.value = "";
               loadBooks(1);
             }
-          }) : false,
-          source && !source.canSearch ? o("span", { class: "muted" }, t("Nguồn chưa hỗ trợ tìm kiếm.")) : false
-        ]),
+          })
+        ]) : (source && !source.canSearch && searchOpen.value
+          ? o("div", { class: "results-heading" }, [o("span", { class: "muted" }, t("Nguồn chưa hỗ trợ tìm kiếm."))])
+          : false),
         list,
         footer
       ]);
@@ -487,24 +545,31 @@ const Component = _e({
     function renderSourceSheet() {
       const isGrid = exploreLayout.value === "grid";
       return [
-        o("div", { class: "discover-sheet-section" }, [
-          o("button", { type: "button", class: "discover-sheet-layout-btn", onClick: toggleLayout }, [
-            isGrid ? IconGrid() : IconList(),
-            o("span", null, isGrid ? t("Lưới") : t("Danh sách"))
+        o("div", { class: "discover-layout-card" }, [
+          o("button", { type: "button", class: "discover-layout-main", onClick: toggleLayout }, [
+            o("span", { class: "discover-layout-icon" }, [isGrid ? IconGrid() : IconList()]),
+            o("span", { class: "discover-layout-text" }, [
+              o("strong", null, t("Kiểu bố cục")),
+              o("span", { class: "muted" }, isGrid ? t("Lưới") : t("Danh sách"))
+            ]),
+            IconChevron()
           ]),
-          isGrid ? o("div", { class: "discover-sheet-stepper" }, [
-            o("button", { type: "button", "aria-label": t("Giảm số cột"), disabled: gridCount.value <= 1, onClick: () => setGridCount(gridCount.value - 1) }, "-"),
-            o("span", null, `${t("Số cột lưới")}: ${gridCount.value}`),
-            o("button", { type: "button", "aria-label": t("Tăng số cột"), disabled: gridCount.value >= 10, onClick: () => setGridCount(gridCount.value + 1) }, "+")
+          isGrid ? o("div", { class: "discover-stepper" }, [
+            o("button", { type: "button", class: "discover-stepper-btn", "aria-label": t("Giảm số cột"), disabled: gridCount.value <= 1, onClick: () => setGridCount(gridCount.value - 1) }, "-"),
+            o("span", { class: "discover-stepper-value" }, String(gridCount.value)),
+            o("button", { type: "button", class: "discover-stepper-btn", "aria-label": t("Tăng số cột"), disabled: gridCount.value >= 10, onClick: () => setGridCount(gridCount.value + 1) }, "+")
           ]) : false
         ]),
-        o("input", {
-          type: "search",
-          class: "discover-sheet-input",
-          value: sheetQuery.value,
-          placeholder: t("Tìm nguồn…"),
-          onInput: event => { sheetQuery.value = event.target.value; }
-        }),
+        o("label", { class: "discover-sheet-search" }, [
+          IconSearch(),
+          o("input", {
+            type: "search",
+            class: "discover-sheet-input",
+            value: sheetQuery.value,
+            placeholder: t("Chọn nguồn khám phá"),
+            onInput: event => { sheetQuery.value = event.target.value; }
+          })
+        ]),
         o("div", { class: "discover-sheet-list" },
           filteredSheetSources.value.length
             ? filteredSheetSources.value.map(source => o("button", {
@@ -519,27 +584,42 @@ const Component = _e({
     }
 
     function renderCategorySheet() {
+      const rows = computeKindRows(filteredSheetCategories.value, 6);
       return [
-        o("input", {
-          type: "search",
-          class: "discover-sheet-input",
-          value: sheetQuery.value,
-          placeholder: t("Chọn hoặc tìm danh mục"),
-          onInput: event => { sheetQuery.value = event.target.value; }
-        }),
-        o("div", { class: "discover-sheet-list" },
-          filteredSheetCategories.value.length
-            ? filteredSheetCategories.value.map(item => o("button", {
-                key: item.id,
-                type: "button",
-                class: le(["discover-sheet-item", item.id === selectedCategoryId.value && !activeQuery.value ? "active" : ""]),
-                onClick: () => {
-                  chooseCategory(item);
-                  closeSheet();
+        o("label", { class: "discover-sheet-search" }, [
+          IconSearch(),
+          o("input", {
+            type: "search",
+            class: "discover-sheet-input",
+            value: sheetQuery.value,
+            placeholder: t("Chọn hoặc tìm danh mục"),
+            onInput: event => { sheetQuery.value = event.target.value; }
+          })
+        ]),
+        rows.length
+          ? o("div", { class: "discover-kind-rows" }, rows.map((row, rowIndex) => o("div", { key: "row" + rowIndex, class: "discover-kind-row" },
+              row.map((cell, cellIndex) => {
+                const item = cell.item;
+                const active = item.id === selectedCategoryId.value && !activeQuery.value;
+                const attrs = {
+                  key: item.id || ("kind" + rowIndex + "-" + cellIndex),
+                  type: "button",
+                  class: le(["discover-kind-chip", active ? "active" : "", item.available ? "" : "static"]),
+                  style: { gridColumn: `span ${cell.span}` },
+                  title: item.title || ""
+                };
+                if (item.available) {
+                  attrs.onClick = () => {
+                    chooseCategory(item);
+                    closeSheet();
+                  };
+                } else {
+                  attrs.disabled = true;
                 }
-              }, item.title))
-            : o("p", { class: "muted discover-sheet-empty" }, t("Không tìm thấy danh mục"))
-        )
+                return o("button", attrs, item.title || "");
+              })
+            )))
+          : o("p", { class: "muted discover-sheet-empty" }, t("Không tìm thấy danh mục"))
       ];
     }
 
@@ -551,13 +631,10 @@ const Component = _e({
           class: "discover-sheet",
           role: "dialog",
           "aria-modal": "true",
-          "aria-label": isSources ? t("Chọn nguồn") : t("Chọn hoặc tìm danh mục"),
+          "aria-label": isSources ? t("Chọn nguồn khám phá") : t("Chọn hoặc tìm danh mục"),
           onClick: event => event.stopPropagation()
         }, [
-          o("div", { class: "discover-sheet-head" }, [
-            o("h2", null, isSources ? t("Chọn nguồn") : t("Chọn hoặc tìm danh mục")),
-            o("button", { type: "button", class: "discover-sheet-close", "aria-label": t("Đóng"), onClick: closeSheet }, "×")
-          ]),
+          o("div", { class: "discover-sheet-handle", "aria-hidden": "true" }),
           isSources ? renderSourceSheet() : renderCategorySheet()
         ])
       ]);
