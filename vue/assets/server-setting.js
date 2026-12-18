@@ -13,18 +13,34 @@
     }
   }
 
+  function isLocalHost(hostname) {
+    if (!hostname) return true;
+    if (hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]") return true;
+    if (/^10\./.test(hostname) || /^192\.168\./.test(hostname)) return true;
+    return /^172\.(1[6-9]|2\d|3[01])\./.test(hostname);
+  }
+
+  function readQueryServer() {
+    try {
+      var params = new URLSearchParams(location.search);
+      return normalize(params.get("server") || params.get("url"));
+    } catch (e) {
+      return null;
+    }
+  }
+
   function currentServer() {
     try {
-      return localStorage.getItem(KEY) || (location.hostname.endsWith("github.io") ? DEFAULT_SERVER : location.origin);
+      return localStorage.getItem(KEY) || (isLocalHost(location.hostname) ? location.origin + "/" : DEFAULT_SERVER);
     } catch (e) {
       return DEFAULT_SERVER;
     }
   }
 
   try {
-    if (!localStorage.getItem(KEY) && location.hostname.endsWith("github.io")) {
-      localStorage.setItem(KEY, DEFAULT_SERVER);
-    }
+    var queryServer = readQueryServer();
+    if (queryServer) localStorage.setItem(KEY, queryServer);
+    else if (!localStorage.getItem(KEY) && !isLocalHost(location.hostname)) localStorage.setItem(KEY, DEFAULT_SERVER);
   } catch (e) {}
 
   function injectSetting() {
@@ -78,7 +94,7 @@
         return;
       }
       try {
-        if (value === location.origin + "/") localStorage.removeItem(KEY);
+        if (value === location.origin + "/" && isLocalHost(location.hostname)) localStorage.removeItem(KEY);
         else localStorage.setItem(KEY, value);
       } catch (e) {}
       location.reload();
