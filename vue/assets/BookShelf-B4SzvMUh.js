@@ -173,7 +173,6 @@ const Component = G({
       const raw = String(book.kind || "");
       const parts = raw.split(/[,;\uFF0C\uFF1B]+/).map(item => item.trim()).filter(Boolean);
       const tags = [];
-      if (book.totalChapterNum) tags.push(`${book.totalChapterNum} ${t("chương")}`);
       for (const part of parts) {
         if (!tags.includes(part)) tags.push(part);
         if (tags.length >= 5) break;
@@ -640,7 +639,7 @@ const Component = G({
       const tags = bookKindTags(book);
       const latest = book.latestChapterTitle ? `${t("Mới nhất")}: ${book.latestChapterTitle}` : "";
       const progress = book.durChapterTitle
-        ? `${ge(book.lastCheckTime)} · ${t("Chương")} ${Number(book.durChapterIndex || 0) + 1} ${book.durChapterTitle}`
+        ? `${ge(book.lastCheckTime)} · ${book.durChapterTitle}`
         : `${ge(book.lastCheckTime)}`;
       return o("article", {
         key: book.bookUrl,
