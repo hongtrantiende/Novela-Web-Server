@@ -243,7 +243,7 @@ const Component = _e({
           isContent ? o("button", { type: "submit", class: "primary discover-btn" }, [
             IconSearch(),
             o("span", null, t("Tìm truyện"))
-          ]) : null
+          ]) : false
         ])
       ]);
     }
@@ -315,10 +315,10 @@ const Component = _e({
             o("h3", null, book.name),
             o("p", { class: "muted" }, book.author || t("Chưa rõ tác giả")),
             o("p", { class: "muted book-meta" }, [book.kind, book.wordCount].filter(Boolean).join(" · ")),
-            book.intro ? o("p", { class: "book-intro" }, book.intro) : null,
+            book.intro ? o("p", { class: "book-intro" }, book.intro) : false,
             o("div", { class: "book-footer" }, [
               book.reader ? o("span", { class: "shelf-badge" }, t("Đã có trong giá sách")) :
-                book.latestChapterTitle ? o("p", { class: "muted" }, `${t("Mới nhất")}: ${book.latestChapterTitle}`) : null
+                book.latestChapterTitle ? o("p", { class: "muted" }, `${t("Mới nhất")}: ${book.latestChapterTitle}`) : false
             ])
           ])
         ]),
@@ -337,7 +337,7 @@ const Component = _e({
             onChange: chooseCategory
           }, availableCategories.value.map(item => o("option", { key: item.id, value: item.id }, item.title)))
         ]),
-        source && !source.canSearch ? o("span", { class: "muted" }, t("Nguồn chưa hỗ trợ tìm kiếm.")) : null
+        source && !source.canSearch ? o("span", { class: "muted" }, t("Nguồn chưa hỗ trợ tìm kiếm.")) : false
       ]);
       const list = loadingCategories.value
         ? o("p", { class: "muted discover-status" }, t("Đang tải danh mục…"))
@@ -358,7 +358,7 @@ const Component = _e({
         textButton(t("Trang trước"), IconBack, { disabled: page.value <= 1, onClick: () => loadBooks(page.value - 1) }),
         o("span", null, `${t("Trang")} ${page.value}`),
         textButton(t("Trang sau"), IconForward, { disabled: !hasMore.value, onClick: () => loadBooks(page.value + 1) })
-      ]) : null;
+      ]) : false;
       return o("section", { class: "discover-content", "aria-label": t("Danh sách truyện") }, [
         o("div", { class: "results-heading" }, [
           o("h2", null, activeQuery.value ? `${t("Kết quả cho")} “${activeQuery.value}”` : t("Truyện trong nguồn")),
@@ -368,7 +368,7 @@ const Component = _e({
               queryInput.value = "";
               loadBooks(1);
             }
-          }) : null
+          }) : false
         ]),
         top,
         list,

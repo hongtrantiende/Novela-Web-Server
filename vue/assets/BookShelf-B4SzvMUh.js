@@ -445,7 +445,7 @@ const Component = G({
             class: "shelf-search-clear",
             "aria-label": t("Xóa"),
             onClick: () => { searchQuery.value = ""; }
-          }, [IconClose()]) : null
+          }, [IconClose()]) : false
         ])
       ]);
     }
@@ -489,14 +489,14 @@ const Component = G({
           "aria-label": `${t("Chọn")} ${book.name || ""}`,
           onClick: event => event.stopPropagation(),
           onChange: () => toggleSelect(book.bookUrl)
-        }) : null,
+        }) : false,
         o("div", { class: "shelf-cover" }, [
           coverUrl(book) ? o("img", {
             src: coverUrl(book),
             alt: "",
             loading: "lazy",
             onError: event => { event.target.style.visibility = "hidden"; }
-          }) : null,
+          }) : false,
           o("span", { class: "shelf-cover-badge" }, (Number(book.type || 0) & 64) ? t("Truyện tranh") : t("Tiểu thuyết"))
         ]),
         o("div", { class: "shelf-info" }, [
@@ -505,15 +505,15 @@ const Component = G({
             o("span", { class: "shelf-count-badge" }, book.totalChapterNum ? String(book.totalChapterNum) : "")
           ]),
           o("div", { class: "shelf-author" }, book.author || ""),
-          latest ? o("div", { class: "shelf-latest" }, latest) : null,
+          latest ? o("div", { class: "shelf-latest" }, latest) : false,
           o("div", { class: "shelf-meta" }, progress),
-          tags.length ? o("div", { class: "shelf-tags" }, tags.map(tag => o("span", { key: tag, class: "shelf-tag" }, tag))) : null
+          tags.length ? o("div", { class: "shelf-tags" }, tags.map(tag => o("span", { key: tag, class: "shelf-tag" }, tag))) : false
         ])
       ]);
     }
 
     function renderSelectionBar() {
-      if (!selectMode.value) return null;
+      if (!selectMode.value) return false;
       const allSelected = filteredBooks.value.length > 0 && filteredBooks.value.every(book => selected.value.includes(book.bookUrl));
       return o("div", { class: "shelf-selection-bar" }, [
         o("span", { class: "shelf-selection-count" }, `${t("Đã chọn")}: ${selected.value.length}`),
@@ -537,14 +537,14 @@ const Component = G({
         return o("div", { class: "shelf-empty" }, [
           o("h2", null, hasShelf ? t("Không tìm thấy sách") : t("Giá sách đang trống")),
           o("p", null, hasShelf ? t("Thử một tên sách hoặc tác giả khác.") : t("Thêm sách trong ứng dụng để đọc tại đây.")),
-          !hasShelf && !isWeb ? o("button", { type: "button", class: "shelf-btn primary", onClick: () => router.push("/discovery") }, t("Khám phá")) : null
+          !hasShelf && !isWeb ? o("button", { type: "button", class: "shelf-btn primary", onClick: () => router.push("/discovery") }, t("Khám phá")) : false
         ]);
       }
       return o("div", { class: "shelf-list", "data-layout": currentLayout.value }, filteredBooks.value.map(renderBookCard));
     }
 
     function renderMenu() {
-      if (!menuOpen.value) return null;
+      if (!menuOpen.value) return false;
       const items = [
         { label: "Sách từ xa", icon: IconWifi, run: promptConnect },
         { label: "Nhập sách", icon: IconImport, run: chooseImportFile },
@@ -570,7 +570,7 @@ const Component = G({
     }
 
     function renderLayoutModal() {
-      if (modal.value !== "layout") return null;
+      if (modal.value !== "layout") return false;
       return o("div", { class: "shelf-modal-backdrop", onClick: closeModal }, [
         o("div", { class: "shelf-modal", role: "dialog", "aria-modal": "true", onClick: event => event.stopPropagation() }, [
           o("h2", null, t("Cài đặt bố cục")),
@@ -592,7 +592,7 @@ const Component = G({
     }
 
     function renderGroupsModal() {
-      if (modal.value !== "groups") return null;
+      if (modal.value !== "groups") return false;
       const options = ALL_GROUPS.filter(group => group.id !== "all");
       return o("div", { class: "shelf-modal-backdrop", onClick: closeModal }, [
         o("div", { class: "shelf-modal", role: "dialog", "aria-modal": "true", onClick: event => event.stopPropagation() }, [
@@ -616,7 +616,7 @@ const Component = G({
     }
 
     function renderUrlModal() {
-      if (modal.value !== "url") return null;
+      if (modal.value !== "url") return false;
       return o("div", { class: "shelf-modal-backdrop", onClick: closeModal }, [
         o("div", { class: "shelf-modal", role: "dialog", "aria-modal": "true", onClick: event => event.stopPropagation() }, [
           o("h2", null, t("Thêm URL")),
@@ -628,7 +628,7 @@ const Component = G({
             placeholder: "https://...",
             onInput: event => { urlInput.value = event.target.value; }
           }),
-          urlError.value ? o("p", { class: "shelf-error", role: "alert" }, urlError.value) : null,
+          urlError.value ? o("p", { class: "shelf-error", role: "alert" }, urlError.value) : false,
           o("div", { class: "shelf-modal-actions" }, [
             o("button", { type: "button", class: "shelf-btn", onClick: closeModal }, t("Hủy")),
             o("button", { type: "button", class: "shelf-btn primary", disabled: buttonBusy.value, onClick: submitUrl }, buttonBusy.value ? t("Đang lưu…") : t("Thêm"))
@@ -638,7 +638,7 @@ const Component = G({
     }
 
     function renderManageModal() {
-      if (modal.value !== "manage") return null;
+      if (modal.value !== "manage") return false;
       return o("div", { class: "shelf-modal-backdrop", onClick: closeModal }, [
         o("div", { class: "shelf-modal shelf-modal-wide", role: "dialog", "aria-modal": "true", onClick: event => event.stopPropagation() }, [
           o("h2", null, t("Quản lý giá sách")),
@@ -663,19 +663,19 @@ const Component = G({
 
     return () => {
       const mainClass = ["shelf-page", density.value === "compact" ? "shelf-compact" : ""];
-      return (u(), h("main", { class: le(mainClass), ref: shelfWrapper }, [
+      return o("main", { class: le(mainClass), ref: shelfWrapper }, [
         renderHeader(),
         renderSearch(),
         renderChips(),
         renderSelectionBar(),
-        busy.value ? o("div", { class: "shelf-busy", role: "status" }, busy.value) : null,
+        busy.value ? o("div", { class: "shelf-busy", role: "status" }, busy.value) : false,
         renderList(),
         renderMenu(),
         renderLayoutModal(),
         renderGroupsModal(),
         renderUrlModal(),
         renderManageModal()
-      ]));
+      ].filter(Boolean));
     };
   }
 });
