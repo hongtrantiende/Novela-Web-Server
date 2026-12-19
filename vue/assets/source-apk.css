@@ -1703,3 +1703,32 @@ html.src-apk-open main.source-page {
 :root:is([data-theme=light],[data-theme=paper],[data-theme=gray],[data-theme=eink]) .shelf-checkbox {
   color-scheme: light;
 }
+
+/* Keep menu icons and match RSS source menu radius/positioning */
+.shelf-menu,
+.discover-menu,
+.detail-menu {
+  border-radius: 16px !important;
+}
+:root[data-theme=eink] .shelf-menu,
+:root[data-theme=eink] .discover-menu,
+:root[data-theme=eink] .detail-menu {
+  border-radius: 0 !important;
+}
+.shelf-menu-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  font-weight: 400 !important;
+}
+.shelf-menu-item::before {
+  display: none !important;
+  content: none !important;
+}
+.shelf-menu-item > svg {
+  display: block !important;
+  flex: none;
+  width: 20px !important;
+  height: 20px !important;
+  fill: currentColor;
+}

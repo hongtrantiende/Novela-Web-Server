@@ -3769,3 +3769,58 @@
   setTimeout(syncRoute, 0);
   setTimeout(syncRoute, 300);
 })();
+
+/* Anchor Bookshelf/Discovery/detail menus below their trigger like the RSS source menu */
+(function () {
+  if (window.__novelaWebMenuPosition) return;
+  window.__novelaWebMenuPosition = true;
+  var MARGIN = 10;
+  function triggerFor(menu) {
+    if (menu.classList.contains('shelf-menu')) return document.querySelector('.shelf-actions .shelf-icon-btn:last-child');
+    if (menu.classList.contains('discover-menu')) return document.querySelector('.discover-more');
+    if (menu.classList.contains('detail-menu')) return document.querySelector('.detail-top-actions > :last-child');
+    return null;
+  }
+  function visible(menu) {
+    var cs = getComputedStyle(menu);
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && Number(cs.opacity) > 0;
+  }
+  function position(menu) {
+    if (!menu || !visible(menu)) return;
+    var trigger = triggerFor(menu);
+    if (!trigger) return;
+    var r = trigger.getBoundingClientRect();
+    if (!r.width && !r.height) return;
+    var w = menu.offsetWidth || 240;
+    var h = menu.offsetHeight || 240;
+    var left = Math.max(MARGIN, Math.min(r.right - w, window.innerWidth - w - MARGIN));
+    var top = r.bottom + 4;
+    if (top + h > window.innerHeight - MARGIN) {
+      var above = r.top - h - 4;
+      top = above >= MARGIN ? above : Math.max(MARGIN, window.innerHeight - h - MARGIN);
+    }
+    var s = menu.style;
+    s.setProperty('position', 'fixed', 'important');
+    s.setProperty('right', 'auto', 'important');
+    s.setProperty('bottom', 'auto', 'important');
+    s.setProperty('left', left + 'px', 'important');
+    s.setProperty('top', top + 'px', 'important');
+    s.setProperty('z-index', '500', 'important');
+  }
+  function positionAll() {
+    var list = document.querySelectorAll('.shelf-menu, .discover-menu, .detail-menu');
+    for (var i = 0; i < list.length; i++) position(list[i]);
+  }
+  var raf = 0;
+  function schedule() {
+    if (raf) return;
+    raf = requestAnimationFrame(function () { raf = 0; positionAll(); });
+  }
+  try {
+    new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  } catch (e) {}
+  document.addEventListener('click', function () { schedule(); setTimeout(schedule, 50); }, true);
+  window.addEventListener('resize', schedule);
+  window.addEventListener('scroll', schedule, true);
+  schedule();
+})();
