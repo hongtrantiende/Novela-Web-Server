@@ -3382,6 +3382,20 @@
 
   window.addEventListener('hashchange', syncRoute);
   window.addEventListener('popstate', syncRoute);
+  // Vue Router (hash mode) navigates through history.pushState/replaceState, which does not emit hashchange.
+  try {
+    for (const key of ['pushState', 'replaceState']) {
+      const original = history[key];
+      if (typeof original !== 'function') continue;
+      history[key] = function () {
+        const result = original.apply(this, arguments);
+        try {
+          syncRoute();
+        } catch (_) {}
+        return result;
+      };
+    }
+  } catch (_) {}
   window.addEventListener('storage', (ev) => {
     if (ev.key === 'remoteUrl' && overlayEl) toast('Địa chỉ máy chủ đã thay đổi.');
   });
