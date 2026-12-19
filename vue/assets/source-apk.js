@@ -4156,7 +4156,11 @@
     return result.then(function (response) {
       if (!response || !response.ok) return fallbackProgress(url);
       return response.clone().json().then(function (data) {
-        if (data && data.isSuccess) return response;
+        var payload = data && data.isSuccess ? data.data : null;
+        var progress = payload && payload.progress;
+        if (progress && progress.durChapterIndex !== undefined && progress.durChapterIndex !== null) {
+          return response;
+        }
         return fallbackProgress(url);
       }).catch(function () {
         return fallbackProgress(url);
