@@ -1,4 +1,17 @@
 /* APK-style Book Source manager overlay for Novela Web */
+html,
+body,
+button,
+a,
+input,
+select,
+textarea,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+:where(button, a, input, select, textarea, [role="button"]):focus:not(:focus-visible) {
+  outline: none;
+}
 html.src-apk-open,
 html.src-apk-open body {
   overflow: hidden !important;
