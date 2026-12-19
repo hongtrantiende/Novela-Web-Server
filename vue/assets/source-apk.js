@@ -863,6 +863,7 @@
   let longPress = null;
   let modalCloseTimer = null;
   let sheetSwipe = null;
+  let overlayAnimTimer = null;
 
   const isRouteActive = () => routeMode() !== null;
 
@@ -3756,7 +3757,20 @@
     if (overlayEl) overlayEl.setAttribute('aria-label', isRss() ? 'Nguồn RSS' : 'Nguồn sách');
     renderView();
     renderModal();
+    animateOverlayIn();
     loadSources();
+  }
+
+  function animateOverlayIn() {
+    if (!appEl) return;
+    if (overlayAnimTimer) clearTimeout(overlayAnimTimer);
+    appEl.classList.remove('novela-route-in');
+    void appEl.offsetWidth;
+    appEl.classList.add('novela-route-in');
+    overlayAnimTimer = setTimeout(() => {
+      overlayAnimTimer = null;
+      if (appEl) appEl.classList.remove('novela-route-in');
+    }, 300);
   }
 
   function mountOverlay(mode) {

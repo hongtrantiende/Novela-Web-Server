@@ -2296,7 +2296,6 @@ main.source-page {
   .src-dialog {
     animation: novela-dialog-in .2s var(--novela-ease-enter) both;
   }
-  .src-view:not(.src-view-host) { animation: novela-view-in .24s var(--novela-ease-enter) both; }
   .novela-route-in { animation: novela-view-in var(--novela-motion-fade) var(--novela-ease-enter) both; }
   .src-dialog.src-closing,
   .src-menu.src-closing { animation: novela-dialog-out .16s var(--novela-ease-standard) both; }
