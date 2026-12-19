@@ -19,6 +19,16 @@ Các token mẫu như `{{key}}` và `{{page}}` thuộc quy tắc URL; `@js:` ho�
 ## Kiểm thử
 Thử trang 1/2, truyện đã hoàn thành/đang cập nhật và nguồn cần đăng nhập. Khi website đổi cấu trúc, sửa quy tắc theo phản hồi thực. Không đặt một đoạn nội dung chương giả làm fallback cho lỗi tải.
 
+## Chi tiết theo Novela hiện tại
+- Cờ quy tắc: `@@` mặc định, `@XPath:` (hoặc `//`), `@Json:` (hoặc `$.`), `@CSS:` (bộ chọn CSS của Jsoup) và `:` regex. Với `@CSS:`, mỗi nhánh `||`/`&&` có thể có tiền tố riêng; hậu tố sau `@` cuối (ví dụ `@text`, `@attr`, `@html`) chọn giá trị lấy từ phần tử.
+- `bookSourceType`: 0 văn bản, 1 âm thanh, 2 hình ảnh, 3 tập tin, 4 video.
+- `ruleContent` gồm `content`, `subContent` (nối sau nội dung chữ hoặc lưu thành lyric cho sách âm thanh), `title`, `nextContentUrl`, `webJs`, `sourceRegex`, `replaceRegex`, `imageStyle`, `imageDecode`, `payAction`, `callBackJs` và `themeAware` (ảnh chương đổi theo màu đọc và được cache theo giao diện).
+- `ruleBookInfo` gồm `downloadUrls` (nguồn kiểu tập tin), `relatedBooks` (mảng JSON `{key,title,url}`) và `canReName`.
+- `ruleExplore.pageParam` đặt tên tham số phân trang; để trống thì dùng `page`.
+- `homepageModules` nhận mảng JSON `{key,type,title,args?,url?,layoutConfig?}`; `type` hỗ trợ `banner`, `ranking`, `gridRanking`, `grid`, `card`, `infiniteGrid`, `buttonGroup`, `waterfall`.
+- `ruleToc` gồm `preUpdateJs`, `chapterList`, `chapterName`, `chapterUrl`, `formatJs`, `isVolume`, `isVip`, `isPay`, `updateTime`, `nextTocUrl`.
+- Trong JS có `java.aesEncrypt(data, key[, iv[, mode]])` (trả Base64) và `java.aesDecrypt(data, key[, iv[, mode]])`; key/iv nhận UTF-8 hoặc hex, bỏ trống iv thì dùng ECB. Ngoài ra có `source.put/get`, `java.put/get` và `java.refreshParagraph()`.
+
 ## Ví dụ và chữ ký API
 
 Tên hàm, khóa, dữ liệu mẫu và cú pháp được giữ nguyên từ tài liệu nguồn.

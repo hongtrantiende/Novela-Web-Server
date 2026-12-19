@@ -2213,3 +2213,110 @@ html.src-apk-open main.source-page {
   .service-settings-button { padding: 8px !important; }
   .service-settings-button span { display: none; }
 }
+
+/* Novela motion layer: APK-aligned open/close, tap and swipe feedback. */
+:root {
+  --novela-ease-standard: cubic-bezier(.4,0,.2,1);
+  --novela-ease-enter: cubic-bezier(0,0,.2,1);
+  --novela-motion-page: 320ms;
+  --novela-motion-fade: 240ms;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .src-icon-btn,
+  .src-text-btn,
+  .src-radio-row,
+  .src-menu-item,
+  .src-tab,
+  .src-option-card,
+  .src-field-card,
+  .src-bool-card,
+  .src-chip,
+  .src-group-item,
+  .src-source-card,
+  .shelf-btn,
+  .shelf-option,
+  .shelf-icon-btn,
+  .shelf-menu-item,
+  .discover-btn,
+  .discover-sheet-item,
+  .discover-sheet-layout-btn,
+  .discover-kind-chip,
+  .explore-kind-chip,
+  .discover-icon-button,
+  .detail-menu-item,
+  .detail-source-menu-item,
+  .detail-action-card,
+  .detail-source-card,
+  .detail-top-btn,
+  .detail-source-tool {
+    transition: background-color .16s var(--novela-ease-standard), color .16s var(--novela-ease-standard), border-color .16s var(--novela-ease-standard), transform .12s var(--novela-ease-standard), opacity .16s var(--novela-ease-standard);
+  }
+  .src-icon-btn:active,
+  .src-text-btn:active:not(:disabled),
+  .src-radio-row:active,
+  .src-menu-item:active,
+  .src-tab:active,
+  .src-chip:active,
+  .src-group-item:active,
+  .shelf-icon-btn:active,
+  .shelf-btn:active:not(:disabled),
+  .shelf-option:active,
+  .shelf-menu-item:active,
+  .discover-btn:active:not(:disabled),
+  .discover-sheet-item:active,
+  .discover-sheet-layout-btn:active,
+  .discover-kind-chip:active,
+  .explore-kind-chip:active,
+  .discover-icon-button:active,
+  .detail-menu-item:active,
+  .detail-source-menu-item:active,
+  .detail-top-btn:active,
+  .detail-source-tool:active { transform: scale(.96); }
+  .src-source-card:active,
+  .src-option-card:active,
+  .src-field-card:active,
+  .src-bool-card:active,
+  .detail-action-card:active,
+  .detail-source-card:active { transform: scale(.985); }
+
+  .shelf-sheet,
+  .discover-sheet,
+  .detail-sheet {
+    animation: novela-sheet-up .24s var(--novela-ease-standard) both;
+    will-change: transform, opacity;
+  }
+  .src-sheet {
+    animation: novela-src-sheet-up .24s var(--novela-ease-standard) both;
+    will-change: transform, opacity;
+  }
+  .shelf-modal,
+  .src-dialog {
+    animation: novela-dialog-in .2s var(--novela-ease-enter) both;
+  }
+  .src-overlay { animation: novela-overlay-in .24s var(--novela-ease-enter) both; }
+  .src-view:not(.src-view-host) { animation: novela-view-in .24s var(--novela-ease-enter) both; }
+  .novela-route-in { animation: novela-view-in var(--novela-motion-fade) var(--novela-ease-enter) both; }
+  .src-dialog.src-closing,
+  .src-menu.src-closing { animation: novela-dialog-out .16s var(--novela-ease-standard) both; }
+  .src-sheet.src-closing { animation: novela-sheet-down .18s var(--novela-ease-standard) both; }
+  .src-backdrop.src-closing { animation: novela-fade-out .16s linear both; }
+  .src-overlay.src-closing { animation: novela-overlay-out .2s var(--novela-ease-standard) both; }
+  @keyframes novela-overlay-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes novela-overlay-out { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(8px); } }
+  @keyframes novela-view-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes novela-sheet-up { from { opacity: .3; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes novela-src-sheet-up { from { opacity: .3; transform: translate(-50%, 28px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  @keyframes novela-sheet-down { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: .3; transform: translate(-50%, 110%); } }
+  @keyframes novela-dialog-in { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+  @keyframes novela-dialog-out { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(.96); } }
+  @keyframes novela-fade-out { from { opacity: 1; } to { opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce), (prefers-reduced-motion: no-preference) {
+  :root[data-theme=eink] *,
+  :root[data-theme=eink] *::before,
+  :root[data-theme=eink] *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

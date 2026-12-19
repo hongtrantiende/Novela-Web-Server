@@ -243,6 +243,9 @@ require(['marked', 'markedHighlight', 'highlight'], (marked, mdhl, hljs) => {
       if (revision !== request) return;
       viewer.innerHTML = marked.parse(text);
       sanitize(viewer);
+      viewer.classList.remove('help-article-enter');
+      void viewer.offsetWidth;
+      viewer.classList.add('help-article-enter');
       renderTOC();
       renderPager(topic);
       window.scrollTo({ top: 0, behavior: 'auto' });
@@ -263,10 +266,55 @@ require(['marked', 'markedHighlight', 'highlight'], (marked, mdhl, hljs) => {
 
   function closeSidebar() {
     if (!sidebar.classList.contains('open')) return;
+    sidebar.style.transition = '';
+    sidebar.style.transform = '';
     sidebar.classList.remove('open');
     backdrop.hidden = true;
     menuBtn.setAttribute('aria-expanded', 'false');
   }
+
+  // Swipe the mobile topics drawer left to close, mirroring the APK drawer gesture.
+  let drawerDrag = null;
+  sidebar.addEventListener('pointerdown', event => {
+    if (window.innerWidth > 920 || event.pointerType === 'mouse') return;
+    if (event.target.closest('input, button')) return;
+    drawerDrag = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, active: false, t: Date.now() };
+  });
+  sidebar.addEventListener('pointermove', event => {
+    if (!drawerDrag || event.pointerId !== drawerDrag.id) return;
+    const dx = event.clientX - drawerDrag.x;
+    const dy = event.clientY - drawerDrag.y;
+    if (!drawerDrag.active) {
+      if (Math.abs(dy) > Math.abs(dx) || Math.abs(dx) < 6) return;
+      drawerDrag.active = true;
+      sidebar.setPointerCapture(event.pointerId);
+      sidebar.style.transition = 'none';
+    }
+    if (dx > 0) return;
+    drawerDrag.dx = Math.max(dx, -sidebar.offsetWidth);
+    sidebar.style.transform = `translateX(${drawerDrag.dx}px)`;
+  });
+  const endDrawerDrag = event => {
+    if (!drawerDrag || event.pointerId !== drawerDrag.id) return;
+    const drag = drawerDrag;
+    drawerDrag = null;
+    if (!drag.active) return;
+    const fast = Date.now() - drag.t < 250 && drag.dx < -24;
+    if (drag.dx < -70 || fast) {
+      closeSidebar();
+    } else {
+      sidebar.style.transition = 'transform .26s cubic-bezier(.4,0,.2,1)';
+      sidebar.style.transform = 'translateX(0)';
+      setTimeout(() => {
+        if (sidebar.classList.contains('open')) {
+          sidebar.style.transition = '';
+          sidebar.style.transform = '';
+        }
+      }, 280);
+    }
+  };
+  sidebar.addEventListener('pointerup', endDrawerDrag);
+  sidebar.addEventListener('pointercancel', endDrawerDrag);
 
   menuBtn.addEventListener('click', openSidebar);
   closeBtn.addEventListener('click', closeSidebar);

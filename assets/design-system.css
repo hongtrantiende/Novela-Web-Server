@@ -163,3 +163,40 @@ body { overflow-x:hidden; }
 .service-settings .setting-inline > .compact-select { flex:0 1 170px; }
 .service-settings-popover { max-height:calc(100dvh - 88px); overflow:auto; }
 .service-settings .select-popup { position:relative!important; top:auto!important; bottom:auto!important; margin-top:6px; max-height:180px!important; box-shadow:none; }
+
+/* Novela motion tokens and touch feedback, aligned with the Android app. */
+:root {
+ --ease-standard:cubic-bezier(.4,0,.2,1);
+ --ease-enter:cubic-bezier(0,0,.2,1);
+ --motion-page:320ms;
+ --motion-fade:240ms;
+ --motion-tap:120ms;
+}
+@media (prefers-reduced-motion: no-preference) {
+ .service-header nav a,
+ .service-settings-button,
+ .view-toggle button,
+ .library-page button,
+ .page-breadcrumb a,
+ .help-menu-btn,
+ .help-toc a,
+ .help-pager a {
+  transition: background-color .16s var(--ease-standard), color .16s var(--ease-standard), border-color .16s var(--ease-standard), transform var(--motion-tap) var(--ease-standard);
+ }
+ .service-header nav a:active,
+ .service-settings-button:active,
+ .view-toggle button:active,
+ .library-page button:active:not(:disabled),
+ .help-menu-btn:active,
+ .help-toc a:active,
+ .help-pager a:active { transform: scale(.97); }
+ .service-settings-popover,
+ .standalone-settings .service-settings {
+  transform-origin: top right;
+  animation: novela-popover-in var(--motion-fade) var(--ease-enter) both;
+ }
+ @keyframes novela-popover-in {
+  from { opacity: 0; transform: translateY(-6px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+ }
+}

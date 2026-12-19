@@ -861,6 +861,8 @@
   let resizeHandler = null;
   let suppressClickUntil = 0;
   let longPress = null;
+  let modalCloseTimer = null;
+  let sheetSwipe = null;
 
   const isRouteActive = () => routeMode() !== null;
 
@@ -922,8 +924,26 @@
     if (!layerEl) return;
     const m = state.modal;
     if (!m) {
-      layerEl.innerHTML = '';
+      if (modalCloseTimer) {
+        clearTimeout(modalCloseTimer);
+        modalCloseTimer = null;
+      }
+      if (!layerEl.firstElementChild) {
+        layerEl.innerHTML = '';
+        return;
+      }
+      layerEl.querySelectorAll('.src-backdrop, .src-sheet, .src-dialog, .src-menu').forEach((el) => {
+        el.classList.add('src-closing');
+      });
+      modalCloseTimer = setTimeout(() => {
+        modalCloseTimer = null;
+        if (!state.modal) layerEl.innerHTML = '';
+      }, 180);
       return;
+    }
+    if (modalCloseTimer) {
+      clearTimeout(modalCloseTimer);
+      modalCloseTimer = null;
     }
     if (m.type === 'menu') {
       const itemsHtml = [];
@@ -3628,6 +3648,90 @@
     overlayEl.style.setProperty('--src-top', `${top}px`);
   }
 
+  function installSheetSwipe(el) {
+    el.addEventListener('pointerdown', (ev) => {
+      const sheet = ev.target.closest ? ev.target.closest('.src-sheet') : null;
+      if (!sheet || state.modal !== null) return;
+      if (ev.target.closest('button, input, textarea, select, a')) return;
+      const head = ev.target.closest('.src-sheet-handle, .src-sheet-head');
+      if (!head) return;
+      sheetSwipe = {
+        id: ev.pointerId,
+        sheet,
+        startX: ev.clientX,
+        startY: ev.clientY,
+        dy: 0,
+        active: false,
+        t: Date.now()
+      };
+      try { sheet.setPointerCapture(ev.pointerId); } catch (_) {}
+    });
+    el.addEventListener('pointermove', (ev) => {
+      if (!sheetSwipe || ev.pointerId !== sheetSwipe.id) return;
+      const dy = ev.clientY - sheetSwipe.startY;
+      const dx = ev.clientX - sheetSwipe.startX;
+      if (!sheetSwipe.active) {
+        if (Math.abs(dx) > Math.abs(dy) || dy < 6) return;
+        sheetSwipe.active = true;
+        sheetSwipe.sheet.style.animation = 'none';
+        sheetSwipe.sheet.style.transition = 'none';
+      }
+      if (dy < 0) return;
+      sheetSwipe.dy = dy;
+      sheetSwipe.sheet.style.transform = `translate(-50%, ${dy}px)`;
+      const backdrop = el.querySelector('.src-backdrop');
+      if (backdrop) backdrop.style.opacity = String(Math.max(0.15, 1 - dy / 420));
+    });
+    const endSheetSwipe = (ev) => {
+      if (!sheetSwipe || ev.pointerId !== sheetSwipe.id) return;
+      const swipe = sheetSwipe;
+      sheetSwipe = null;
+      const sheet = swipe.sheet;
+      if (!swipe.active) return;
+      const fast = Date.now() - swipe.t < 260 && swipe.dy > 24;
+      const close = swipe.dy > 72 || fast;
+      const backdrop = el.querySelector('.src-backdrop');
+      if (close) {
+        sheet.style.animation = 'none';
+        sheet.style.transition = 'transform .18s cubic-bezier(.4,0,.2,1), opacity .18s linear';
+        sheet.style.transform = 'translate(-50%, 110%)';
+        sheet.style.opacity = '0';
+        if (backdrop) {
+          backdrop.style.animation = 'none';
+          backdrop.style.transition = 'opacity .18s linear';
+          backdrop.style.opacity = '0';
+        }
+        state.modal = null;
+        if (modalCloseTimer) clearTimeout(modalCloseTimer);
+        modalCloseTimer = setTimeout(() => {
+          modalCloseTimer = null;
+          if (!state.modal && layerEl) layerEl.innerHTML = '';
+        }, 190);
+      } else {
+        sheet.style.transition = 'transform .2s cubic-bezier(.4,0,.2,1)';
+        sheet.style.transform = 'translate(-50%, 0)';
+        if (backdrop) {
+          backdrop.style.transition = 'opacity .2s linear';
+          backdrop.style.opacity = '1';
+        }
+        setTimeout(() => {
+          if (!sheet.isConnected) return;
+          sheet.style.transition = '';
+          sheet.style.transform = '';
+          sheet.style.animation = '';
+          sheet.style.opacity = '';
+          if (backdrop) {
+            backdrop.style.transition = '';
+            backdrop.style.opacity = '';
+            backdrop.style.animation = '';
+          }
+        }, 220);
+      }
+    };
+    el.addEventListener('pointerup', endSheetSwipe);
+    el.addEventListener('pointercancel', endSheetSwipe);
+  }
+
   function mountOverlay(mode) {
     if (overlayEl) return;
     state.mode = mode || routeMode() || 'book';
@@ -3646,6 +3750,7 @@
     appEl = overlay.querySelector('#srcApp');
     layerEl = overlay.querySelector('#srcLayer');
     toastHostEl = overlay.querySelector('#srcToastHost');
+    installSheetSwipe(layerEl);
     document.documentElement.classList.add('src-apk-open');
     overlay.addEventListener('click', handleClick);
     overlay.addEventListener('input', handleInput);
@@ -3855,4 +3960,105 @@
   } catch (e) {}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', clean, { once: true });
   else clean();
+})();
+
+/* APK-synced route, sheet and swipe motion for the Vue web app */
+(function () {
+  if (window.__novelaWebMotion) return;
+  window.__novelaWebMotion = true;
+  var reduce = false;
+  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) {}
+  var lastRoute = '';
+  function routeKey() {
+    return (location.hash || '') + '|' + (location.pathname || '');
+  }
+  function animateRoute() {
+    if (reduce) return;
+    var key = routeKey();
+    if (key === lastRoute) return;
+    lastRoute = key;
+    var page = document.querySelector('#app .library-page, #app .discovery-page, #app .shelf-page, #app .source-page, #app .help-page, #app .detail-page, #app .reader-page, #app main');
+    if (!page) return;
+    page.classList.remove('novela-route-in');
+    void page.offsetWidth;
+    page.classList.add('novela-route-in');
+    setTimeout(function () { page.classList.remove('novela-route-in'); }, 300);
+  }
+  function scheduleRoute() {
+    requestAnimationFrame(function () { setTimeout(animateRoute, 0); });
+  }
+  window.addEventListener('hashchange', scheduleRoute);
+  window.addEventListener('popstate', scheduleRoute);
+  try {
+    ['pushState', 'replaceState'].forEach(function (name) {
+      var original = history[name];
+      if (typeof original !== 'function') return;
+      history[name] = function () {
+        var result = original.apply(this, arguments);
+        scheduleRoute();
+        return result;
+      };
+    });
+  } catch (_) {}
+  scheduleRoute();
+  setTimeout(animateRoute, 120);
+  setTimeout(animateRoute, 400);
+
+  /* Swipe down on web sheet handle/header to dismiss, matching the APK bottom sheet. */
+  var drag = null;
+  document.addEventListener('pointerdown', function (ev) {
+    if (reduce) return;
+    var sheet = ev.target.closest ? ev.target.closest('.shelf-sheet, .discover-sheet, .detail-sheet') : null;
+    if (!sheet || ev.target.closest('button, input, textarea, select, a')) return;
+    var head = ev.target.closest('.shelf-sheet-handle, .shelf-sheet-header, .discover-sheet-handle, .discover-sheet-head, .detail-sheet-head, .detail-sheet-handle');
+    if (!head) return;
+    drag = { id: ev.pointerId, sheet: sheet, startX: ev.clientX, startY: ev.clientY, dy: 0, active: false, t: Date.now() };
+    try { sheet.setPointerCapture(ev.pointerId); } catch (_) {}
+  });
+  document.addEventListener('pointermove', function (ev) {
+    if (!drag || ev.pointerId !== drag.id) return;
+    var dy = ev.clientY - drag.startY;
+    var dx = ev.clientX - drag.startX;
+    if (!drag.active) {
+      if (Math.abs(dx) > Math.abs(dy) || dy < 6) return;
+      drag.active = true;
+      drag.sheet.style.animation = 'none';
+      drag.sheet.style.transition = 'none';
+    }
+    if (dy < 0) return;
+    drag.dy = dy;
+    drag.sheet.style.transform = 'translateY(' + dy + 'px)';
+  });
+  function endDrag(ev) {
+    if (!drag || ev.pointerId !== drag.id) return;
+    var d = drag;
+    drag = null;
+    if (!d.active) return;
+    var sheet = d.sheet;
+    var fast = Date.now() - d.t < 260 && d.dy > 24;
+    if (d.dy > 72 || fast) {
+      sheet.style.transition = 'transform .18s cubic-bezier(.4,0,.2,1), opacity .18s linear';
+      sheet.style.transform = 'translateY(110%)';
+      sheet.style.opacity = '0';
+      setTimeout(function () {
+        var closeBtn = sheet.querySelector('.shelf-sheet-header .shelf-sheet-icon-btn:not(.back), .shelf-sheet-icon-btn:not(.back), .discover-sheet-close, .detail-sheet-close, [class*="sheet-close"]');
+        if (closeBtn) closeBtn.click();
+        else {
+          var backdrop = document.querySelector('.shelf-sheet-backdrop, .discover-sheet-backdrop, .detail-sheet-backdrop');
+          if (backdrop) backdrop.click();
+        }
+      }, 170);
+    } else {
+      sheet.style.transition = 'transform .2s cubic-bezier(.4,0,.2,1)';
+      sheet.style.transform = '';
+      setTimeout(function () {
+        if (!sheet.isConnected) return;
+        sheet.style.transition = '';
+        sheet.style.animation = '';
+        sheet.style.opacity = '';
+      }, 220);
+    }
+  }
+  document.addEventListener('pointerup', endDrag);
+  document.addEventListener('pointercancel', endDrag);
 })();

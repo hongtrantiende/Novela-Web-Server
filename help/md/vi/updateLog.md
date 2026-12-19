@@ -1,6 +1,12 @@
+## 3.26.34.154 · 19/12/2026
+
+- Bỏ ẩn Dịch vụ Web: mục Dịch vụ Web luôn hiển thị trong tab Tôi, không cần nhấn logo APK 7 lần ở phần Giới thiệu.
+- Web: bổ sung hiệu ứng mở/đóng, nhấn chạm và vuốt đồng bộ với APK cho sheet, menu, trang và ngăn chủ đề Trợ giúp.
+- Rà soát tài liệu Trợ giúp theo APK: bổ sung chi tiết quy tắc nguồn hiện tại và cập nhật nhật ký.
+
 ## 3.26.34.153 · 19/12/2026
 
-- Thiết kế lại phần Trợ giúp: giao diện theo nhóm chủ đề, tìm kiếm, mục lục trong bài, điều hướng trước/sau, sao chép mã, thanh bên thích ứng điện thoại và hỗ trợ tối/E-ink.
+- Thiết kế lại phần Trợ giúp: giao diện theo nhóm chủ đề, tìm kiếm, mục lục trong bài, điều hướng trước/sau, thanh bên thích ứng điện thoại và hỗ trợ tối/E-ink.
 - Cập nhật toàn bộ tài liệu Trợ giúp theo Novela hiện tại: bỏ tính năng tải/xuất, gửi sách, máy chủ và dịch; ghi rõ cài đặt chỉ còn Giao diện, ngôn ngữ theo hệ thống.
 - Nút cài đặt thanh trên đổi thành biểu tượng bánh răng, bảng cài đặt chỉ còn Giao diện.
 - Bổ sung gỡ lỗi/kiểm tra sức khỏe nguồn và ổn định đồng bộ tiến độ hai chiều.

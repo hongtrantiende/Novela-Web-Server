@@ -500,3 +500,21 @@
   border-color: #000;
   border-radius: 0;
 }
+
+/* Help motion: APK-style drawer, backdrop and tap feedback. */
+@media (prefers-reduced-motion: no-preference) {
+ .help-sidebar nav a,
+ .help-search input,
+ .help-article-meta .help-meta-group { transition: background-color .16s var(--ease-standard, cubic-bezier(.4,0,.2,1)), color .16s var(--ease-standard, cubic-bezier(.4,0,.2,1)), transform .12s var(--ease-standard, cubic-bezier(.4,0,.2,1)); }
+ .help-sidebar nav a:active { transform: scale(.985); }
+ .help-backdrop { animation: help-backdrop-in .2s cubic-bezier(.4,0,.2,1) both; }
+ .help-sidebar { will-change: transform; }
+ @keyframes help-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+ @keyframes help-drawer-in { from { transform: translateX(-104%); } to { transform: translateX(0); } }
+ @keyframes help-drawer-out { from { transform: translateX(0); } to { transform: translateX(-104%); } }
+ .help-article-enter { animation: help-article-in 240ms cubic-bezier(0,0,.2,1) both; }
+ @keyframes help-article-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+}
+@media (max-width: 920px) {
+ .help-sidebar { transition: transform .26s cubic-bezier(.4,0,.2,1); will-change: transform; touch-action: pan-y; }
+}

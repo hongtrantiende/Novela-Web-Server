@@ -19,6 +19,16 @@
 ## 测试
 测试第 1/2 页、连载/完结作品和需要登录的书源。网站改版后按实际响应调整规则。不要用伪造正文作为加载失败的兜底。
 
+## Novela 当前书源规则补充
+- 规则标志：`@@` 默认，`@XPath:`（或 `//`）、`@Json:`（或 `$.`）、`@CSS:`（Jsoup CSS 选择器）和 `:` 正则。`@CSS:` 的每个 `||`/`&&` 分支可各自带前缀；最后一个 `@` 后的后缀（如 `@text`、`@attr`、`@html`）决定从元素取什么值。
+- `bookSourceType`：0 文本，1 音频，2 图片，3 文件，4 视频。
+- `ruleContent` 含 `content`、`subContent`（文本书拼接在正文后，音频书存为歌词）、`title`、`nextContentUrl`、`webJs`、`sourceRegex`、`replaceRegex`、`imageStyle`、`imageDecode`、`payAction`、`callBackJs` 和 `themeAware`（章节图片跟随阅读配色并按主题缓存）。
+- `ruleBookInfo` 含 `downloadUrls`（文件类书源）、`relatedBooks`（JSON 数组 `{key,title,url}`）和 `canReName`。
+- `ruleExplore.pageParam` 设置翻页参数名；留空时使用 `page`。
+- `homepageModules` 为 JSON 数组 `{key,type,title,args?,url?,layoutConfig?}`；`type` 支持 `banner`、`ranking`、`gridRanking`、`grid`、`card`、`infiniteGrid`、`buttonGroup`、`waterfall`。
+- `ruleToc` 含 `preUpdateJs`、`chapterList`、`chapterName`、`chapterUrl`、`formatJs`、`isVolume`、`isVip`、`isPay`、`updateTime`、`nextTocUrl`。
+- JS 提供 `java.aesEncrypt(data, key[, iv[, mode]])`（返回 Base64）和 `java.aesDecrypt(data, key[, iv[, mode]])`；key/iv 支持 UTF-8 或 hex，iv 留空使用 ECB。另有 `source.put/get`、`java.put/get` 和 `java.refreshParagraph()`。
+
 ## 示例与 API 签名
 
 函数名、键名、示例数据和语法沿用来源参考。

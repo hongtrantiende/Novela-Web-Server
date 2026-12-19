@@ -1,6 +1,12 @@
+## 3.26.34.154 · 19/12/2026
+
+- Removed the hidden Web Service unlock: Web Service is always shown in the Me tab, without tapping the About logo 7 times.
+- Web: added open/close, tap and swipe animations synced with the APK for sheets, menus, pages and the Help topics drawer.
+- Audited Help docs against the APK: added current source-rule details and refreshed the changelog.
+
 ## 3.26.34.153 · 19/12/2026
 
-- Redesigned Help: grouped topics, search, in-page contents, previous/next navigation, code copy, responsive mobile sidebar and dark/E-ink support.
+- Redesigned Help: grouped topics, search, in-page contents, previous/next navigation, code blocks, responsive mobile sidebar and dark/E-ink support.
 - Updated all Help docs for current Novela: removed download/export, send-book, server and translation settings; settings now contains only Appearance and language follows the system.
 - Top-bar settings button is now a gear icon and the settings panel contains only Appearance.
 - Added source debugging/health checks and stabilized two-way reading progress sync.

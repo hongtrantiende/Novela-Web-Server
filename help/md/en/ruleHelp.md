@@ -19,6 +19,16 @@ Placeholders such as `{{key}}` and `{{page}}` belong to URL rules; `@js:` and `<
 ## Validation
 Test pages 1/2, ongoing/completed books and authenticated sources. Update extraction against actual responses when a site changes. Do not use fabricated chapter text as an error fallback.
 
+## Current Novela rule details
+- Rule flags: `@@` default, `@XPath:` (or `//`), `@Json:` (or `$.`), `@CSS:` (Jsoup CSS selector) and `:` regex. With `@CSS:`, each `||`/`&&` branch may carry its own prefix; a suffix after the last `@` (for example `@text`, `@attr`, `@html`) selects the value taken from the element.
+- `bookSourceType`: 0 text, 1 audio, 2 image, 3 file, 4 video.
+- `ruleContent` contains `content`, `subContent` (appended after text content or stored as lyrics for audio books), `title`, `nextContentUrl`, `webJs`, `sourceRegex`, `replaceRegex`, `imageStyle`, `imageDecode`, `payAction`, `callBackJs` and `themeAware` (chapter images follow the reading theme and are cached per theme).
+- `ruleBookInfo` contains `downloadUrls` (file sources), `relatedBooks` (JSON array `{key,title,url}`) and `canReName`.
+- `ruleExplore.pageParam` sets the pagination parameter name; when empty, `page` is used.
+- `homepageModules` takes a JSON array `{key,type,title,args?,url?,layoutConfig?}`; `type` supports `banner`, `ranking`, `gridRanking`, `grid`, `card`, `infiniteGrid`, `buttonGroup`, `waterfall`.
+- `ruleToc` contains `preUpdateJs`, `chapterList`, `chapterName`, `chapterUrl`, `formatJs`, `isVolume`, `isVip`, `isPay`, `updateTime`, `nextTocUrl`.
+- JS exposes `java.aesEncrypt(data, key[, iv[, mode]])` (Base64 output) and `java.aesDecrypt(data, key[, iv[, mode]])`; key/iv accept UTF-8 or hex, and an empty iv selects ECB. Also available: `source.put/get`, `java.put/get` and `java.refreshParagraph()`.
+
 ## Examples and API signatures
 
 Method names, keys, sample data and syntax are preserved from the source reference.
