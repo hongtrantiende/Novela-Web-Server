@@ -4106,3 +4106,63 @@
   document.addEventListener('pointerup', endDrag);
   document.addEventListener('pointercancel', endDrag);
 })();
+
+/* Load the saved chapter even when progress sync is offline or unsupported.
+   The Vue reader waits for a progress-sync update before requesting chapter text;
+   if getReadProgress fails, it stays blank until the user picks a chapter from the catalog. */
+(function () {
+  if (window.__novelaProgressFallback) return;
+  window.__novelaProgressFallback = true;
+  var originalFetch = window.fetch;
+  if (typeof originalFetch !== 'function' || typeof Response !== 'function') return;
+
+  function fallbackProgress(url) {
+    var index = 0;
+    var pos = 0;
+    try {
+      var u = new URL(url, location.href);
+      var book = u.searchParams.get('url') || '';
+      var sessionBook = sessionStorage.getItem('bookUrl') || '';
+      if (!sessionBook || sessionBook === book) {
+        index = parseInt(sessionStorage.getItem('chapterIndex') || '0', 10) || 0;
+        pos = parseInt(sessionStorage.getItem('chapterPos') || '0', 10) || 0;
+      } else {
+        var recent = JSON.parse(localStorage.getItem('readingRecent') || 'null');
+        if (recent && recent.bookUrl === book) {
+          index = Number(recent.chapterIndex) || 0;
+          pos = Number(recent.chapterPos) || 0;
+        }
+      }
+    } catch (_) {}
+    return new Response(JSON.stringify({
+      isSuccess: true,
+      data: {
+        progress: {
+          durChapterIndex: index,
+          durChapterPos: pos,
+          durChapterTime: Date.now()
+        }
+      }
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  }
+
+  window.fetch = function (input, init) {
+    var url = '';
+    try {
+      url = typeof input === 'string' ? input : (input && input.url) || String(input || '');
+    } catch (_) {}
+    var result = originalFetch.apply(this, arguments);
+    if (url.indexOf('getReadProgress') === -1) return result;
+    return result.then(function (response) {
+      if (!response || !response.ok) return fallbackProgress(url);
+      return response.clone().json().then(function (data) {
+        if (data && data.isSuccess) return response;
+        return fallbackProgress(url);
+      }).catch(function () {
+        return fallbackProgress(url);
+      });
+    }, function () {
+      return fallbackProgress(url);
+    });
+  };
+})();
