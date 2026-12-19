@@ -1732,3 +1732,16 @@ html.src-apk-open main.source-page {
   height: 20px !important;
   fill: currentColor;
 }
+/* Match menu item shape/typography with the RSS source menu */
+.shelf-menu-item,
+.discover-menu-item,
+.detail-menu-item,
+.detail-source-menu-item {
+  border-radius: 10px !important;
+  line-height: 1.5 !important;
+}
+.shelf-menu::before,
+.discover-menu::before,
+.detail-menu::before {
+  line-height: 1.5;
+}

@@ -3783,7 +3783,7 @@
   }
   function visible(menu) {
     var cs = getComputedStyle(menu);
-    return cs.display !== 'none' && cs.visibility !== 'hidden' && Number(cs.opacity) > 0;
+    return cs.display !== 'none' && cs.visibility !== 'hidden';
   }
   function position(menu) {
     if (!menu || !visible(menu)) return;
@@ -3811,16 +3811,17 @@
     var list = document.querySelectorAll('.shelf-menu, .discover-menu, .detail-menu');
     for (var i = 0; i < list.length; i++) position(list[i]);
   }
-  var raf = 0;
   function schedule() {
-    if (raf) return;
-    raf = requestAnimationFrame(function () { raf = 0; positionAll(); });
+    requestAnimationFrame(positionAll);
   }
   try {
-    new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(positionAll).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   } catch (e) {}
-  document.addEventListener('click', function () { schedule(); setTimeout(schedule, 50); }, true);
+  document.addEventListener('click', function () {
+    Promise.resolve().then(positionAll);
+    setTimeout(positionAll, 0);
+  }, true);
   window.addEventListener('resize', schedule);
-  window.addEventListener('scroll', schedule, true);
-  schedule();
+  window.addEventListener('scroll', schedule, { passive: true });
+  positionAll();
 })();
