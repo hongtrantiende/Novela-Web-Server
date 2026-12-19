@@ -2165,3 +2165,19 @@ html.src-apk-open main.source-page {
   background: #000 !important;
   color: #fff !important;
 }
+
+/* Settings popover cleanup: hide removed sections (server, general, downloads) and style gear icon */
+.service-settings .server-address-setting,
+.service-settings section[aria-labelledby="service-settings-general"],
+.service-settings .download-preferences {
+  display: none !important;
+}
+.service-settings-button svg {
+  width: 18px !important;
+  height: 18px !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 1.7 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
