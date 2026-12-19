@@ -2181,3 +2181,35 @@ html.src-apk-open main.source-page {
   stroke-linecap: round !important;
   stroke-linejoin: round !important;
 }
+
+/* Unified top header to match the Help shell */
+.service-header {
+  height: 56px !important;
+  padding: 0 12px !important;
+  gap: 10px !important;
+  font-size: 12px !important;
+}
+.service-header .service-brand {
+  font-size: 20px !important;
+  letter-spacing: -.2px !important;
+}
+.service-header .service-brand span { font-size: 12px !important; }
+.service-header nav { gap: 2px !important; }
+.service-header nav a {
+  padding: 8px 10px !important;
+  border-radius: 9px !important;
+  font-size: 12px !important;
+}
+.service-settings-button {
+  padding: 8px 10px !important;
+  border-radius: 10px !important;
+}
+.service-settings-button svg { width: 18px !important; height: 18px !important; }
+@media (max-width: 620px) {
+  .service-header { padding: 0 10px !important; gap: 8px !important; }
+  .service-header .service-brand { font-size: 20px !important; }
+  .service-header .service-brand span { display: none; }
+  .service-header nav a { padding: 7px 8px !important; font-size: 11.5px !important; }
+  .service-settings-button { padding: 8px !important; }
+  .service-settings-button span { display: none; }
+}
