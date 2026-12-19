@@ -36,8 +36,6 @@ require(['marked', 'markedHighlight', 'highlight'], (marked, mdhl, hljs) => {
       close: 'Đóng mục lục',
       error: 'Không tải được tài liệu. Hãy kiểm tra kết nối rồi thử lại.',
       retry: 'Thử lại',
-      copy: 'Sao chép',
-      copied: 'Đã sao chép',
       toc: 'Trong trang này',
       prev: 'Chủ đề trước',
       next: 'Chủ đề sau',
@@ -51,8 +49,6 @@ require(['marked', 'markedHighlight', 'highlight'], (marked, mdhl, hljs) => {
       close: 'Close topics',
       error: 'Could not load this document. Check your connection and try again.',
       retry: 'Retry',
-      copy: 'Copy',
-      copied: 'Copied',
       toc: 'On this page',
       prev: 'Previous topic',
       next: 'Next topic',
@@ -66,8 +62,6 @@ require(['marked', 'markedHighlight', 'highlight'], (marked, mdhl, hljs) => {
       close: '\u5173\u95ed\u76ee\u5f55',
       error: '\u65e0\u6cd5\u52a0\u8f7d\u6b64\u6587\u6863\u3002\u8bf7\u68c0\u67e5\u8fde\u63a5\u540e\u91cd\u8bd5\u3002',
       retry: '\u91cd\u8bd5',
-      copy: '\u590d\u5236',
-      copied: '\u5df2\u590d\u5236',
       toc: '\u672c\u9875\u5185\u5bb9',
       prev: '\u4e0a\u4e00\u4e3b\u9898',
       next: '\u4e0b\u4e00\u4e3b\u9898',
@@ -100,9 +94,6 @@ require(['marked', 'markedHighlight', 'highlight'], (marked, mdhl, hljs) => {
     nav.setAttribute('aria-label', s('topics'));
     backdrop.setAttribute('aria-label', s('close'));
     if (closeBtn) closeBtn.setAttribute('aria-label', s('close'));
-    document.querySelectorAll('.help-copy-btn').forEach(btn => {
-      if (!btn.dataset.copied) btn.textContent = s('copy');
-    });
   }
 
   function renderNav() {
@@ -204,42 +195,6 @@ require(['marked', 'markedHighlight', 'highlight'], (marked, mdhl, hljs) => {
     make(next, 'next');
   }
 
-  function decorateCodeBlocks() {
-    viewer.querySelectorAll('pre').forEach(pre => {
-      if (pre.querySelector('.help-copy-btn')) return;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'help-copy-btn';
-      btn.textContent = s('copy');
-      btn.addEventListener('click', async () => {
-        const code = pre.querySelector('code');
-        const text = code ? code.innerText : pre.innerText;
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
-          else {
-            const area = document.createElement('textarea');
-            area.value = text;
-            area.style.position = 'fixed';
-            area.style.opacity = '0';
-            document.body.append(area);
-            area.select();
-            document.execCommand('copy');
-            area.remove();
-          }
-          btn.textContent = s('copied');
-          btn.dataset.copied = '1';
-          setTimeout(() => {
-            delete btn.dataset.copied;
-            btn.textContent = s('copy');
-          }, 1800);
-        } catch {
-          btn.textContent = s('copy');
-        }
-      });
-      pre.append(btn);
-    });
-  }
-
   function sanitize(root) {
     root.querySelectorAll('script,iframe,object,embed,style,link,meta,form').forEach(node => node.remove());
     root.querySelectorAll('*').forEach(node => {
@@ -288,7 +243,6 @@ require(['marked', 'markedHighlight', 'highlight'], (marked, mdhl, hljs) => {
       if (revision !== request) return;
       viewer.innerHTML = marked.parse(text);
       sanitize(viewer);
-      decorateCodeBlocks();
       renderTOC();
       renderPager(topic);
       window.scrollTo({ top: 0, behavior: 'auto' });
