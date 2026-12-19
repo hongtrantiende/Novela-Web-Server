@@ -3985,11 +3985,10 @@
   }
   function animateRoute() {
     if (reduce) return;
-    if (document.documentElement.classList.contains('novela-vt-active')) return;
     var key = routeKey();
     if (key === lastRoute) return;
     lastRoute = key;
-    var page = document.querySelector('#app .library-page, #app .discovery-page, #app .shelf-page, #app .source-page, #app .help-page, #app .detail-page, #app .reader-page, #app main');
+    var page = document.querySelector('#app .library-page, #app .help-page, #app .detail-page, #app .reader-page, #app main:not(.shelf-page):not(.discovery-page):not(.source-page)');
     if (!page) return;
     page.classList.remove('novela-route-in');
     void page.offsetWidth;
@@ -4015,38 +4014,6 @@
   scheduleRoute();
   setTimeout(animateRoute, 120);
   setTimeout(animateRoute, 400);
-
-  /* Crossfade/slide between header tabs with the View Transitions API. */
-  document.addEventListener('click', function (ev) {
-    if (reduce || !document.startViewTransition) return;
-    if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
-    var a = ev.target && ev.target.closest ? ev.target.closest('.service-header nav a, .service-header .service-brand') : null;
-    if (!a) return;
-    if (a.target && a.target !== '_self') return;
-    var url;
-    try { url = new URL(a.href, location.href); } catch (_) { return; }
-    if (url.origin !== location.origin) return;
-    if (url.pathname !== location.pathname || url.search !== location.search) return;
-    if (!url.hash || url.hash === location.hash) return;
-    ev.preventDefault();
-    ev.stopImmediatePropagation();
-    var rootEl = document.documentElement;
-    rootEl.classList.add('novela-vt-active');
-    var done = function () { rootEl.classList.remove('novela-vt-active'); };
-    try {
-      var transition = document.startViewTransition(function () {
-        history.pushState({}, '', url.pathname + url.search + url.hash);
-        window.dispatchEvent(new PopStateEvent('popstate', { state: history.state }));
-        return new Promise(function (resolve) { setTimeout(resolve, 32); });
-      });
-      if (transition && transition.finished && transition.finished.then) transition.finished.then(done, done);
-      setTimeout(done, 600);
-    } catch (_) {
-      done();
-      history.pushState({}, '', url.pathname + url.search + url.hash);
-      window.dispatchEvent(new PopStateEvent('popstate', { state: history.state }));
-    }
-  }, true);
 
   /* Swipe down on web sheet handle/header to dismiss, matching the APK bottom sheet. */
   var drag = null;
