@@ -1251,3 +1251,178 @@ html.src-apk-open main.source-page {
   flex-direction: column;
   position: relative;
 }
+
+
+/* Sync Bookshelf and Discovery menus/sheets/buttons with the source overlay theme */
+.shelf-menu,
+.discover-menu,
+.detail-menu,
+.detail-source-popover,
+.detail-source-card-menu {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border: var(--border-ui) !important;
+  border-radius: var(--radius-overlay) !important;
+  box-shadow: 0 12px 36px color-mix(in srgb, #000 26%, transparent) !important;
+  padding: 8px !important;
+  font-family: var(--font-ui) !important;
+}
+.shelf-menu {
+  position: fixed !important;
+  z-index: 500 !important;
+  top: 68px !important;
+  right: max(12px, calc((100vw - 760px) / 2 + 12px)) !important;
+  width: min(300px, calc(100vw - 24px)) !important;
+  max-height: min(80dvh, 560px) !important;
+  animation: src-fade 0.12s ease-out !important;
+}
+.shelf-menu-backdrop {
+  z-index: 499 !important;
+}
+.discover-menu {
+  z-index: 420 !important;
+  min-width: 210px !important;
+  max-height: min(70dvh, 460px) !important;
+}
+.shelf-menu-item,
+.discover-menu-item,
+.detail-menu-item,
+.detail-source-menu-item {
+  min-height: 42px !important;
+  padding: 8px 10px !important;
+  border-radius: var(--radius-control) !important;
+  background: transparent;
+  color: var(--ink) !important;
+  font-family: var(--font-ui) !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 1.4 !important;
+  text-align: left !important;
+}
+.shelf-menu-item svg {
+  width: 22px !important;
+  height: 22px !important;
+}
+.shelf-menu-item:hover,
+.discover-menu-item:hover,
+.detail-menu-item:hover,
+.detail-source-menu-item:hover {
+  background: var(--hover) !important;
+}
+.discover-menu-item.active,
+.detail-source-menu-item.active,
+.detail-source-menu-item.danger {
+  color: var(--accent) !important;
+  background: var(--accent-soft) !important;
+  font-weight: 650 !important;
+}
+.shelf-menu-item:active,
+.discover-menu-item:active,
+.detail-menu-item:active,
+.detail-source-menu-item:active {
+  transform: scale(0.98);
+}
+.shelf-modal,
+.discover-sheet {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border: var(--border-ui) !important;
+  font-family: var(--font-ui) !important;
+}
+.shelf-modal {
+  border-radius: var(--radius-overlay) !important;
+  box-shadow: var(--shadow-overlay) !important;
+  padding: 20px !important;
+}
+.discover-sheet {
+  border-radius: 24px 24px 0 0 !important;
+  border-bottom: 0 !important;
+  padding: 10px 16px 22px !important;
+}
+.shelf-modal-backdrop,
+.discover-sheet-backdrop {
+  background: color-mix(in srgb, #000 42%, transparent) !important;
+}
+.shelf-icon-btn,
+.discovery-page .discover-icon-button,
+.discovery-page .detail-top-btn,
+.discovery-page .detail-source-tool,
+.discovery-page .detail-source-more,
+.discovery-page .detail-source-pin {
+  width: 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: var(--ink) !important;
+}
+.shelf-icon-btn svg,
+.discovery-page .discover-icon-button svg {
+  width: 22px !important;
+  height: 22px !important;
+}
+.shelf-icon-btn:hover,
+.discovery-page .discover-icon-button:hover,
+.discovery-page .detail-top-btn:hover,
+.discovery-page .detail-source-tool:hover,
+.discovery-page .detail-source-more:hover,
+.discovery-page .detail-source-pin:hover {
+  background: var(--hover) !important;
+}
+.shelf-icon-btn.active,
+.discovery-page .discover-icon-button.active {
+  color: var(--accent) !important;
+  background: var(--accent-soft) !important;
+}
+.shelf-search-box,
+.discover-searchbar input,
+.discover-sheet-input,
+.detail-source-filter,
+.shelf-input {
+  border: var(--border-ui) !important;
+  border-radius: var(--radius-control) !important;
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  font-family: var(--font-ui) !important;
+}
+.shelf-btn,
+.shelf-option,
+.discover-btn,
+.discover-sheet-layout-btn,
+.discover-sheet-item {
+  border: var(--border-ui) !important;
+  border-radius: var(--radius-control) !important;
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  font-family: var(--font-ui) !important;
+}
+.shelf-btn.primary,
+.discover-btn.primary {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: var(--surface) !important;
+}
+.shelf-btn:hover,
+.shelf-option:hover,
+.discover-btn:hover,
+.discover-sheet-layout-btn:hover,
+.discover-sheet-item:hover {
+  background: var(--hover) !important;
+}
+.shelf-option.active,
+.discover-sheet-item.active {
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+  background: var(--accent-soft) !important;
+}
+:root:is([data-theme=eink],[data-layout=flat],[data-layout=compact]) .shelf-menu,
+:root:is([data-theme=eink],[data-layout=flat],[data-layout=compact]) .discover-menu,
+:root:is([data-theme=eink],[data-layout=flat],[data-layout=compact]) .detail-menu,
+:root:is([data-theme=eink],[data-layout=flat],[data-layout=compact]) .detail-source-popover,
+:root:is([data-theme=eink],[data-layout=flat],[data-layout=compact]) .detail-source-card-menu,
+:root:is([data-theme=eink],[data-layout=flat],[data-layout=compact]) .shelf-modal,
+:root:is([data-theme=eink],[data-layout=flat],[data-layout=compact]) .discover-sheet,
+:root:is([data-theme=eink],[data-layout=flat],[data-layout=compact]) .src-menu,
+:root:is([data-theme=eink],[data-layout=flat],[data-layout=compact]) .src-sheet {
+  box-shadow: none !important;
+}
