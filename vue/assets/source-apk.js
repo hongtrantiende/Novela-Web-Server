@@ -4,7 +4,14 @@
   if (window.__novelaSourceApkLoaded) return;
   window.__novelaSourceApkLoaded = true;
 
-  const ROUTE_RE = /^#\/bookSource(?:[/?]|$)/i;
+  const BOOK_ROUTE_RE = /^#\/bookSource(?:[/?]|$)/i;
+  const RSS_ROUTE_RE = /^#\/rssSource(?:[/?]|$)/i;
+  const routeMode = () => {
+    const hash = location.hash || '';
+    if (RSS_ROUTE_RE.test(hash)) return 'rss';
+    if (BOOK_ROUTE_RE.test(hash)) return 'book';
+    return null;
+  };
   const RELAY_PATH_RE = /^\/d\/([A-Za-z0-9_-]{22,64}\.[A-Za-z0-9_-]{22})(?:\/|$)/;
   const RELAY_TOKEN_RE = /^[A-Za-z0-9_-]{16,64}\.[A-Za-z0-9_-]{32,64}$/;
   const TOKEN_STORAGE_KEY = 'legado_relay_token';
@@ -110,6 +117,78 @@
     for (const f of FIELD_SPECS[tab]) FIELD_MAP[f.path] = f;
   }
 
+  const RSS_TYPES = ['Trang web', 'Hình ảnh', 'Video'];
+  const LAYOUT_TYPES = ['Danh sách', 'Một cột', 'Hai cột', 'Thác nước', 'Ba cột'];
+  const RSS_TABS = [
+    { id: 'base', label: 'Cơ bản' },
+    { id: 'start', label: 'Khởi động' },
+    { id: 'list', label: 'Danh sách' },
+    { id: 'webview', label: 'Web view' },
+  ];
+  const RSS_FIELD_SPECS = {
+    base: [
+      { path: 'sourceName', label: 'Tên nguồn(sourceName)' },
+      { path: 'sourceUrl', label: 'URL nguồn(sourceUrl)' },
+      { path: 'sourceIcon', label: 'Biểu tượng nguồn(sourceIcon)' },
+      { path: 'sourceGroup', label: 'Nhóm nguồn(sourceGroup)' },
+      { path: 'sourceComment', label: 'Ghi chú nguồn(sourceComment)' },
+      { path: 'searchUrl', label: 'URL tìm kiếm(url)' },
+      { path: 'sortUrl', label: 'URL sắp xếp(sortUrl)' },
+      { path: 'loginUrl', label: 'URL đăng nhập(loginUrl)' },
+      { path: 'loginUi', label: 'Giao diện đăng nhập(loginUi)' },
+      { path: 'loginCheckJs', label: 'Js kiểm tra đăng nhập(loginCheckJs)' },
+      { path: 'coverDecodeJs', label: 'Giải mã bìa Js(coverDecodeJs)' },
+      { path: 'header', label: 'HTTP Header' },
+      { path: 'variableComment', label: 'Mô tả biến(variableComment)' },
+      { path: 'concurrentRate', label: 'Tỷ lệ đồng thời(concurrentRate)' },
+      { path: 'jsLib', label: 'jsLib' },
+    ],
+    start: [
+      { path: 'startHtml', label: 'Văn bản HTML trang khởi động' },
+      { path: 'startStyle', label: 'Văn bản kiểu trang khởi động' },
+      { path: 'startJs', label: 'JS trang khởi động (startJs)' },
+      { path: 'preloadJs', label: 'JS chèn trước (preloadJs)' },
+    ],
+    list: [
+      { path: 'ruleArticles', label: 'Quy tắc bài viết(ruleArticles)' },
+      { path: 'ruleNextPage', label: 'Quy tắc bài tiếp theo(ruleNextArticles)' },
+      { path: 'ruleTitle', label: 'Quy tắc tiêu đề(ruleTitle)' },
+      { path: 'rulePubDate', label: 'Quy tắc ngày đăng(rulePubDate)' },
+      { path: 'ruleDescription', label: 'Quy tắc mô tả(ruleDescription)' },
+      { path: 'ruleImage', label: 'Quy tắc hình ảnh(ruleImage)' },
+      { path: 'ruleLink', label: 'Quy tắc liên kết(ruleLink)' },
+    ],
+    webview: [
+      { path: 'ruleContent', label: 'Quy tắc nội dung(ruleContent)' },
+      { path: 'style', label: 'Kiểu(style)' },
+      { path: 'injectJs', label: 'Chèn js(injectJs)' },
+      { path: 'contentWhitelist', label: 'Danh sách trắng (contentWhitelist)' },
+      { path: 'contentBlacklist', label: 'Danh sách đen (contentBlacklist)' },
+      { path: 'shouldOverrideUrlLoading', label: 'JS chặn chuyển URL' },
+    ],
+  };
+  const RSS_FIELD_MAP = {};
+  for (const tab of Object.keys(RSS_FIELD_SPECS)) {
+    for (const f of RSS_FIELD_SPECS[tab]) RSS_FIELD_MAP[f.path] = f;
+  }
+  const isRss = () => state.mode === 'rss';
+  const urlKey = () => (isRss() ? 'sourceUrl' : 'bookSourceUrl');
+  const nameKey = () => (isRss() ? 'sourceName' : 'bookSourceName');
+  const groupKey = () => (isRss() ? 'sourceGroup' : 'bookSourceGroup');
+  const commentKey = () => (isRss() ? 'sourceComment' : 'bookSourceComment');
+  const sourceUrlOf = (s) => str((s || {})[urlKey()]);
+  const sourceNameOf = (s) => str((s || {})[nameKey()]);
+  const sourceGroupOf = (s) => str((s || {})[groupKey()]);
+  const sourceCommentOf = (s) => str((s || {})[commentKey()]);
+  const currentTabs = () => (isRss() ? RSS_TABS : TABS);
+  const currentFieldSpecs = (tab) => (isRss() ? RSS_FIELD_SPECS : FIELD_SPECS)[tab] || [];
+  const currentFieldMap = () => (isRss() ? RSS_FIELD_MAP : FIELD_MAP);
+  const sourcesEndpoint = () => (isRss() ? 'getRssSources' : 'getBookSources');
+  const saveSourceEndpoint = () => (isRss() ? 'saveRssSource' : 'saveBookSource');
+  const saveSourcesEndpoint = () => (isRss() ? 'saveRssSources' : 'saveBookSources');
+  const deleteSourcesEndpoint = () => (isRss() ? 'deleteRssSources' : 'deleteBookSources');
+  const sourceLabel = () => (isRss() ? 'nguồn RSS' : 'nguồn sách');
+
   const HEALTH_REASONS = {
     timeout: 'Nguồn phản hồi quá lâu.',
     sourceError: 'Không lấy được dữ liệu ở bước này.',
@@ -144,10 +223,20 @@
     ['toc', 'Mục lục', 'URL trang mục lục'],
     ['content', 'Nội dung', 'URL trang nội dung'],
   ];
+  const RSS_DEBUG_TARGETS = [
+    ['search', 'Tìm kiếm', 'Từ khóa tìm kiếm'],
+    ['sort', 'Danh mục', 'URL danh mục'],
+    ['content', 'Nội dung', 'URL trang nội dung hoặc liên kết @js'],
+  ];
   const DEBUG_TARGET_MAP = {};
+  const RSS_DEBUG_TARGET_MAP = {};
   for (const t of DEBUG_TARGETS) DEBUG_TARGET_MAP[t[0]] = t;
-
-  const debugTarget = (id) => DEBUG_TARGET_MAP[id] || DEBUG_TARGET_MAP.search;
+  for (const t of RSS_DEBUG_TARGETS) RSS_DEBUG_TARGET_MAP[t[0]] = t;
+  const currentDebugTargets = () => (isRss() ? RSS_DEBUG_TARGETS : DEBUG_TARGETS);
+  const debugTarget = (id) => {
+    const map = isRss() ? RSS_DEBUG_TARGET_MAP : DEBUG_TARGET_MAP;
+    return map[id] || map.search;
+  };
 
   const ICONS = {
     back: 'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
@@ -249,6 +338,14 @@
   const srcCustomButton = (s) => boolAt(s || {}, 'customButton', false);
   const srcType = (s) => {
     const n = Number((s || {}).bookSourceType);
+    return Number.isFinite(n) && n >= 0 && n <= 4 ? Math.floor(n) : 0;
+  };
+  const rssType = (s) => {
+    const n = Number((s || {}).type);
+    return Number.isFinite(n) && n >= 0 && n <= 2 ? Math.floor(n) : 0;
+  };
+  const rssStyle = (s) => {
+    const n = Number((s || {}).articleStyle);
     return Number.isFinite(n) && n >= 0 && n <= 4 ? Math.floor(n) : 0;
   };
   const hasExploreUrl = (s) => str((s || {}).exploreUrl).trim() !== '';
@@ -598,6 +695,22 @@
   }
 
   function applyAutoCompleteToDraft(draft) {
+    if (isRss()) {
+      const preRule = str(draft.ruleArticles);
+      const complete = (field, type) => {
+        if (typeof draft[field] !== 'string') return;
+        const next = autoCompleteRule(draft[field], preRule, type);
+        if (typeof next === 'string') draft[field] = next;
+      };
+      complete('ruleNextPage', 2);
+      complete('ruleTitle', 1);
+      complete('rulePubDate', 1);
+      complete('ruleDescription', 1);
+      complete('ruleImage', 3);
+      complete('ruleLink', 1);
+      complete('ruleContent', 1);
+      return;
+    }
     const groups = [
       ['ruleSearch', 'searchUrl'],
       ['ruleExplore', 'exploreUrl'],
@@ -633,6 +746,16 @@
     if (!isObject(obj)) return obj;
     const out = obj;
     out.enabled = boolAt(obj, 'enabled', true);
+    if (state.mode === 'rss') {
+      out.singleUrl = boolAt(obj, 'singleUrl', false);
+      out.enabledCookieJar = boolAt(obj, 'enabledCookieJar', true);
+      out.preload = boolAt(obj, 'preload', false);
+      const t = Number(obj.type);
+      out.type = Number.isFinite(t) && t >= 0 && t <= 2 ? Math.floor(t) : 0;
+      const s = Number(obj.articleStyle);
+      out.articleStyle = Number.isFinite(s) && s >= 0 && s <= 4 ? Math.floor(s) : 0;
+      return out;
+    }
     out.enabledExplore = boolAt(obj, 'enabledExplore', true);
     out.enabledCookieJar = boolAt(obj, 'enabledCookieJar', true);
     out.eventListener = boolAt(obj, 'eventListener', false);
@@ -711,6 +834,7 @@
 
   /* ---------- State / DOM refs ---------- */
   const state = {
+    mode: 'book',
     view: 'list',
     loading: false,
     error: '',
@@ -738,7 +862,7 @@
   let suppressClickUntil = 0;
   let longPress = null;
 
-  const isRouteActive = () => ROUTE_RE.test(location.hash || '');
+  const isRouteActive = () => routeMode() !== null;
 
   function toast(message, ms) {
     if (!toastHostEl) return;
@@ -899,7 +1023,7 @@
       return;
     }
     if (m.type === 'editField') {
-      const spec = FIELD_MAP[m.path];
+      const spec = currentFieldMap()[m.path];
       const title = spec ? spec.label : m.path;
       const value = getPath(state.edit ? state.edit.draft : {}, m.path);
       layerEl.innerHTML =
@@ -927,17 +1051,21 @@
       return;
     }
     if (m.type === 'typeSelect') {
-      const current = srcType(state.edit ? state.edit.draft : {});
+      const draft = state.edit ? state.edit.draft : {};
+      const which = m.which === 'style' ? 'style' : 'type';
+      const labels = which === 'style' ? LAYOUT_TYPES : isRss() ? RSS_TYPES : BOOK_TYPES;
+      const current = which === 'style' ? rssStyle(draft) : isRss() ? rssType(draft) : srcType(draft);
+      const title = which === 'style' ? 'Bố cục' : 'Loại';
       layerEl.innerHTML =
         `<div class="src-backdrop" data-act="close-modal"></div>` +
-        `<div class="src-sheet" role="dialog" aria-label="Loại">` +
+        `<div class="src-sheet" role="dialog" aria-label="${title}">` +
         `<div class="src-sheet-handle"></div>` +
-        `<div class="src-sheet-head"><div class="src-sheet-title">Loại</div>` +
+        `<div class="src-sheet-head"><div class="src-sheet-title">${title}</div>` +
         `<button type="button" class="src-icon-btn" data-act="close-modal" aria-label="Đóng">${icon('close')}</button></div>` +
         `<div class="src-sheet-body"><div class="src-select-list">` +
-        BOOK_TYPES.map(
+        labels.map(
           (label, idx) =>
-            `<button type="button" class="src-radio-row${idx === current ? ' selected' : ''}" data-act="select-type" data-value="${idx}">` +
+            `<button type="button" class="src-radio-row${idx === current ? ' selected' : ''}" data-act="select-type" data-which="${which}" data-value="${idx}">` +
             `<span class="src-radio-dot"></span><span>${esc(label)}</span></button>`
         ).join('') +
         `</div></div></div>`;
@@ -987,7 +1115,7 @@
 
   function renderGroupFilterList(query) {
     const q = str(query).trim().toLowerCase();
-    const defaults = [
+    const bookDefaults = [
       ['__all__', 'Tất cả'],
       ['@enabled', 'Đã bật'],
       ['@disabled', 'Đã tắt'],
@@ -996,6 +1124,14 @@
       ['@enabledExplore', 'Đã bật Khám phá'],
       ['@disabledExplore', 'Đã tắt Khám phá'],
     ];
+    const rssDefaults = [
+      ['__all__', 'Tất cả'],
+      ['@enabled', 'Đã bật'],
+      ['@disabled', 'Đã tắt'],
+      ['@login', 'Yêu cầu đăng nhập'],
+      ['@noGroup', 'Chưa nhóm'],
+    ];
+    const defaults = isRss() ? rssDefaults : bookDefaults;
     const active = state.filterKey == null ? '__all__' : state.filterKey;
     const filteredDefaults = q ? defaults.filter(([, label]) => label.toLowerCase().includes(q)) : defaults;
     const groups = allGroups();
@@ -1026,14 +1162,14 @@
   /* ---------- Helpers for list ---------- */
   function allGroups() {
     const set = new Set();
-    for (const s of state.sources) for (const g of splitGroups(s.bookSourceGroup)) set.add(g);
+    for (const s of state.sources) for (const g of splitGroups(sourceGroupOf(s))) set.add(g);
     return [...set].sort((a, b) => a.localeCompare(b, 'vi'));
   }
 
   function allGroupsWithCount() {
     return allGroups().map((name) => ({
       name,
-      count: state.sources.filter((s) => splitGroups(s.bookSourceGroup).includes(name)).length,
+      count: state.sources.filter((s) => splitGroups(sourceGroupOf(s)).includes(name)).length,
     }));
   }
 
@@ -1059,19 +1195,35 @@
       if (filter === '@enabled') items = items.filter((s) => srcEnabled(s));
       else if (filter === '@disabled') items = items.filter((s) => !srcEnabled(s));
       else if (filter === '@login') items = items.filter((s) => hasLoginUrl(s));
-      else if (filter === '@noGroup') items = items.filter((s) => str(s.bookSourceGroup).trim() === '');
-      else if (filter === '@enabledExplore') items = items.filter((s) => srcExplore(s));
+      else if (filter === '@noGroup') {
+        if (isRss()) {
+          const noGroupMark = '\u672a\u5206\u7ec4';
+          items = items.filter((s) => {
+            const g = sourceGroupOf(s);
+            return g.trim() === '' || g.includes(noGroupMark);
+          });
+        } else {
+          items = items.filter((s) => sourceGroupOf(s).trim() === '');
+        }
+      } else if (filter === '@enabledExplore') items = items.filter((s) => srcExplore(s));
       else if (filter === '@disabledExplore') items = items.filter((s) => !srcExplore(s));
       else if (filter.startsWith('group:')) {
         const g = filter.slice(6);
-        items = items.filter((s) => splitGroups(s.bookSourceGroup).includes(g));
+        items = items.filter((s) => splitGroups(sourceGroupOf(s)).includes(g));
       }
     }
     const q = state.searchQuery.trim().toLowerCase();
     if (q) {
       items = items.filter((s) =>
-        [str(s.bookSourceName), str(s.bookSourceUrl), str(s.bookSourceGroup)].some((v) => v.toLowerCase().includes(q))
+        [sourceNameOf(s), sourceUrlOf(s), sourceGroupOf(s), ...(isRss() ? [sourceCommentOf(s)] : [])].some((v) =>
+          v.toLowerCase().includes(q)
+        )
       );
+    }
+    if (isRss()) {
+      const arr = items.map((s, idx) => ({ s, idx }));
+      arr.sort((a, b) => customOrder(a.s) - customOrder(b.s) || a.idx - b.idx);
+      return arr.map((x) => x.s);
     }
     if (state.groupByDomain) {
       const arr = items.map((s, idx) => ({ s, idx, d: domainOf(s.bookSourceUrl) || '#' }));
@@ -1120,7 +1272,7 @@
   }
 
   function findSource(url) {
-    return state.sources.find((s) => str(s.bookSourceUrl) === url) || null;
+    return state.sources.find((s) => sourceUrlOf(s) === url) || null;
   }
 
   /* ---------- List view ---------- */
@@ -1139,13 +1291,13 @@
       topbar =
         `<header class="src-topbar src-searchbar">` +
         `<button type="button" class="src-icon-btn" data-act="exit-search" aria-label="Quay lại">${icon('back')}</button>` +
-        `<input class="src-search-input" data-input="search" type="search" placeholder="Tìm nguồn sách" value="${esc(state.searchQuery)}" autocomplete="off">` +
+        `<input class="src-search-input" data-input="search" type="search" placeholder="${isRss() ? 'Tìm nguồn RSS' : 'Tìm nguồn sách'}" value="${esc(state.searchQuery)}" autocomplete="off">` +
         `<button type="button" class="src-icon-btn" data-act="open-filter" aria-label="Nhóm">${icon('filter')}</button>` +
         `</header>`;
     } else {
       topbar =
         `<header class="src-topbar">` +
-        `<div class="src-topbar-titles"><h1>Nguồn sách</h1><div class="src-topbar-subtitle">${esc(filterLabel())}</div></div>` +
+        `<div class="src-topbar-titles"><h1>${isRss() ? 'Nguồn RSS' : 'Nguồn sách'}</h1><div class="src-topbar-subtitle">${esc(filterLabel())}</div></div>` +
         `<div class="src-topbar-actions">` +
         `<button type="button" class="src-icon-btn" data-act="enter-search" aria-label="Tìm kiếm">${icon('search')}</button>` +
         `<button type="button" class="src-icon-btn" data-act="open-filter" aria-label="Nhóm">${icon('filter')}</button>` +
@@ -1172,18 +1324,18 @@
 
   function renderListBody() {
     if (state.loading) {
-      return `<div class="src-empty"><div class="src-spinner"></div><span>Đang tải nguồn sách…</span></div>`;
+      return `<div class="src-empty"><div class="src-spinner"></div><span>Đang tải ${sourceLabel()}…</span></div>`;
     }
     if (state.error) {
       return (
-        `<div class="src-empty"><strong>Không tải được nguồn sách</strong>` +
+        `<div class="src-empty"><strong>Không tải được ${sourceLabel()}</strong>` +
         `<span>${esc(state.error)}</span>` +
         `<button type="button" class="src-text-btn filled" data-act="reload">Thử lại</button></div>`
       );
     }
     if (!state.sources.length) {
       return (
-        `<div class="src-empty"><strong>Chưa có nguồn sách</strong>` +
+        `<div class="src-empty"><strong>Chưa có ${sourceLabel()}</strong>` +
         `<span>Nhấn nút + để thêm nguồn mới hoặc nhập nguồn.</span></div>`
       );
     }
@@ -1195,14 +1347,14 @@
     const cards = [];
     let lastDomain = null;
     for (const s of items) {
-      const url = str(s.bookSourceUrl);
-      const name = str(s.bookSourceName) || '(Không tên)';
-      const group = str(s.bookSourceGroup);
+      const url = sourceUrlOf(s);
+      const name = sourceNameOf(s) || '(Không tên)';
+      const group = sourceGroupOf(s);
       const enabled = srcEnabled(s);
       const explore = srcExplore(s);
-      const hasExplore = hasExploreUrl(s);
+      const hasExplore = !isRss() && hasExploreUrl(s);
       const selected = state.selected.has(url);
-      if (state.groupByDomain) {
+      if (!isRss() && state.groupByDomain) {
         const d = domainOf(url) || '#';
         if (d !== lastDomain) {
           cards.push(`<div class="src-domain-header">${esc(d)}</div>`);
@@ -1217,7 +1369,9 @@
         : `<div class="src-source-trailing">` +
           `<button type="button" class="src-switch${enabled ? ' on' : ''}" role="switch" aria-checked="${enabled ? 'true' : 'false'}" aria-label="Bật/tắt nguồn" data-act="toggle-enabled" data-url="${esc(url)}"></button>` +
           `<button type="button" class="src-icon-btn" data-act="edit-source" data-url="${esc(url)}" aria-label="Sửa nguồn">${icon('edit')}</button>` +
-          `<button type="button" class="src-icon-btn" data-act="item-menu" data-url="${esc(url)}" aria-label="Menu">${icon('more')}</button>` +
+          (isRss()
+            ? `<button type="button" class="src-icon-btn" data-act="delete-source" data-url="${esc(url)}" aria-label="Xóa">${icon('delete')}</button>`
+            : `<button type="button" class="src-icon-btn" data-act="item-menu" data-url="${esc(url)}" aria-label="Menu">${icon('more')}</button>`) +
           `</div>`;
       cards.push(
         `<div class="src-source-card${selected ? ' selected' : ''}" data-act="card-open" data-url="${esc(url)}">` +
@@ -1246,10 +1400,10 @@
     state.error = '';
     if (state.view === 'list') renderView();
     try {
-      const res = await api('getBookSources');
+      const res = await api(sourcesEndpoint());
       state.sources = Array.isArray(res.data) ? res.data.filter(isObject).map(clone) : [];
     } catch (e) {
-      const msg = localizeMessage(e && e.message, 'Không tải được nguồn sách');
+      const msg = localizeMessage(e && e.message, `Không tải được ${sourceLabel()}`);
       if (msg.includes('Danh sách nguồn của thiết bị trống') || /nguồn.*trống/i.test(msg)) {
         state.sources = [];
       } else {
@@ -1273,7 +1427,7 @@
     const baseline = JSON.stringify(draft);
     state.edit = {
       draft,
-      originalUrl: source ? str(source.bookSourceUrl) : null,
+      originalUrl: source ? sourceUrlOf(source) : null,
       baselineJson: baseline,
       tab: 'base',
       autoComplete: false,
@@ -1291,7 +1445,8 @@
   }
 
   function editFieldLabel(path) {
-    return FIELD_MAP[path] ? FIELD_MAP[path].label : path;
+    const map = currentFieldMap();
+    return map[path] ? map[path].label : path;
   }
 
   function renderEditView() {
@@ -1303,7 +1458,7 @@
       tab === 'base'
         ? renderBaseOptions(draft)
         : '';
-    const fields = FIELD_SPECS[tab]
+    const fields = currentFieldSpecs(tab)
       .map((spec) => {
         if (spec.bool) {
           const val = boolAt(draft, spec.path, false);
@@ -1323,7 +1478,7 @@
         );
       })
       .join('');
-    const tabsHtml = TABS.map(
+    const tabsHtml = currentTabs().map(
       (t) =>
         `<button type="button" class="src-tab${t.id === tab ? ' active' : ''}" data-act="edit-tab" data-tab="${t.id}" role="tab" aria-selected="${t.id === tab ? 'true' : 'false'}">${esc(t.label)}</button>`
     ).join('');
@@ -1331,7 +1486,7 @@
       `<div class="src-view">` +
       `<header class="src-topbar">` +
       `<button type="button" class="src-icon-btn" data-act="edit-back" aria-label="Quay lại">${icon('back')}</button>` +
-      `<div class="src-topbar-title-only">Sửa nguồn sách</div>` +
+      `<div class="src-topbar-title-only">${isRss() ? 'Sửa nguồn RSS' : 'Sửa nguồn sách'}</div>` +
       `<div class="src-topbar-actions">` +
       `<button type="button" class="src-icon-btn" data-act="edit-save-debug" aria-label="Nguồn gỡ lỗi"${ed.saving ? ' disabled' : ''}>${icon('bug')}</button>` +
       `<button type="button" class="src-icon-btn" data-act="edit-menu" aria-label="Menu khác">${icon('more')}</button>` +
@@ -1346,17 +1501,38 @@
   }
 
   function renderBaseOptions(draft) {
-    const t = srcType(draft);
     const enabled = boolAt(draft, 'enabled', true);
-    const explore = boolAt(draft, 'enabledExplore', true);
     const cookie = boolAt(draft, 'enabledCookieJar', true);
-    const event = boolAt(draft, 'eventListener', false);
-    const custom = boolAt(draft, 'customButton', false);
     const opt = (title, checked, act, path, selected) =>
       `<button type="button" class="src-option-card${selected ? ' selected' : ''}" data-act="${act}"${path ? ` data-path="${path}"` : ''}>` +
       `<span class="src-option-title">${esc(title)}</span>` +
       `<span class="src-option-check">${icon('check')}</span>` +
       `</button>`;
+    if (isRss()) {
+      const type = rssType(draft);
+      const style = rssStyle(draft);
+      const singleUrl = boolAt(draft, 'singleUrl', false);
+      const preload = boolAt(draft, 'preload', false);
+      return (
+        `<div class="src-options">` +
+        `<div class="src-options-row">` +
+        `<button type="button" class="src-option-card" data-act="edit-type">` +
+        `<span class="src-option-title">Loại: ${esc(RSS_TYPES[type])}</span></button>` +
+        `<button type="button" class="src-option-card" data-act="edit-style">` +
+        `<span class="src-option-title">Bố cục: ${esc(LAYOUT_TYPES[style])}</span></button>` +
+        opt('Bật', enabled, 'edit-flag', 'enabled', enabled) +
+        `</div>` +
+        `<div class="src-options-row">` +
+        opt('URL đơn', singleUrl, 'edit-flag', 'singleUrl', singleUrl) +
+        opt('CookieJar', cookie, 'edit-flag', 'enabledCookieJar', cookie) +
+        opt('Tải trước', preload, 'edit-flag', 'preload', preload) +
+        `</div></div>`
+      );
+    }
+    const t = srcType(draft);
+    const explore = boolAt(draft, 'enabledExplore', true);
+    const event = boolAt(draft, 'eventListener', false);
+    const custom = boolAt(draft, 'customButton', false);
     return (
       `<div class="src-options">` +
       `<div class="src-options-row">` +
@@ -1398,8 +1574,8 @@
     const ed = state.edit;
     if (!ed || ed.saving) return;
     const source = buildSourceForSave();
-    const name = str(source.bookSourceName).trim();
-    const url = str(source.bookSourceUrl).trim();
+    const name = str(source[nameKey()]).trim();
+    const url = str(source[urlKey()]).trim();
     if (!name || !url) {
       toast('tên và URL không được để trống');
       return;
@@ -1426,29 +1602,30 @@
       const oldUrl = ed.originalUrl;
       const changed = JSON.stringify(source) !== ed.baselineJson;
       if (changed) source.lastUpdateTime = Date.now();
-      await api('saveBookSource', { method: 'POST', body: source });
-      if (oldUrl && oldUrl !== source.bookSourceUrl) {
+      const uKey = urlKey();
+      await api(saveSourceEndpoint(), { method: 'POST', body: source });
+      if (oldUrl && oldUrl !== source[uKey]) {
         try {
-          await api('deleteBookSources', { method: 'POST', body: [{ bookSourceUrl: oldUrl }] });
+          await api(deleteSourcesEndpoint(), { method: 'POST', body: [{ [uKey]: oldUrl }] });
         } catch (_) {}
       }
       const saved = clone(source);
       if (oldUrl) {
-        const idx = state.sources.findIndex((s) => str(s.bookSourceUrl) === oldUrl);
+        const idx = state.sources.findIndex((s) => sourceUrlOf(s) === oldUrl);
         if (idx >= 0) state.sources[idx] = saved;
         else state.sources.push(saved);
       } else {
-        const idx = state.sources.findIndex((s) => str(s.bookSourceUrl) === saved.bookSourceUrl);
+        const idx = state.sources.findIndex((s) => sourceUrlOf(s) === saved[uKey]);
         if (idx >= 0) state.sources[idx] = saved;
         else state.sources.push(saved);
       }
-      ed.originalUrl = saved.bookSourceUrl;
+      ed.originalUrl = saved[uKey];
       ed.draft = clone(saved);
       ed.baselineJson = JSON.stringify(saved);
       ed.dirty = false;
       ed.saving = false;
       if (action === 'debug') {
-        openDebugView(saved.bookSourceUrl, saved, 'edit');
+        openDebugView(saved[uKey], saved, 'edit');
         return;
       }
       if (action === 'finish') {
@@ -1608,8 +1785,8 @@
     try {
       const list = await parseImportSources(text);
       if (!list.length) throw new Error('Định dạng sai');
-      await api('saveBookSources', { method: 'POST', body: list });
-      toast(`Đã nhập ${list.length} nguồn sách.`);
+      await api(saveSourcesEndpoint(), { method: 'POST', body: list });
+      toast(`Đã nhập ${list.length} ${isRss() ? 'nguồn RSS' : 'nguồn sách'}.`);
       await loadSources();
     } catch (e) {
       toast(localizeMessage(e && e.message, 'Định dạng sai'));
@@ -1648,21 +1825,23 @@
         const next = str(value).trim();
         if (!next || next === oldName) return;
         const changed = [];
+        const gKey = groupKey();
+        const uKey = urlKey();
         for (const s of state.sources) {
-          const groups = splitGroups(s.bookSourceGroup);
+          const groups = splitGroups(sourceGroupOf(s));
           if (!groups.includes(oldName)) continue;
           const nextGroups = groups.map((g) => (g === oldName ? next : g));
           const copy = clone(s);
           const joined = joinGroups([...new Set(nextGroups)]);
-          if (joined) copy.bookSourceGroup = joined;
-          else delete copy.bookSourceGroup;
+          if (joined) copy[gKey] = joined;
+          else delete copy[gKey];
           changed.push(copy);
-          const idx = state.sources.findIndex((x) => str(x.bookSourceUrl) === str(copy.bookSourceUrl));
+          const idx = state.sources.findIndex((x) => sourceUrlOf(x) === str(copy[uKey]));
           if (idx >= 0) state.sources[idx] = copy;
         }
         if (!changed.length) return;
         try {
-          await api('saveBookSources', { method: 'POST', body: changed });
+          await api(saveSourcesEndpoint(), { method: 'POST', body: changed });
           toast('Đã đổi tên nhóm.');
           renderModal();
         } catch (e) {
@@ -1683,20 +1862,22 @@
       danger: true,
       onConfirm: async () => {
         const changed = [];
+        const gKey = groupKey();
+        const uKey = urlKey();
         for (const s of state.sources) {
-          const groups = splitGroups(s.bookSourceGroup);
+          const groups = splitGroups(sourceGroupOf(s));
           if (!groups.includes(group)) continue;
           const copy = clone(s);
           const nextGroups = groups.filter((g) => g !== group);
-          if (nextGroups.length) copy.bookSourceGroup = joinGroups(nextGroups);
-          else delete copy.bookSourceGroup;
+          if (nextGroups.length) copy[gKey] = joinGroups(nextGroups);
+          else delete copy[gKey];
           changed.push(copy);
-          const idx = state.sources.findIndex((x) => str(x.bookSourceUrl) === str(copy.bookSourceUrl));
+          const idx = state.sources.findIndex((x) => sourceUrlOf(x) === str(copy[uKey]));
           if (idx >= 0) state.sources[idx] = copy;
         }
         if (!changed.length) return;
         try {
-          await api('saveBookSources', { method: 'POST', body: changed });
+          await api(saveSourcesEndpoint(), { method: 'POST', body: changed });
           toast('Đã xóa nhóm.');
           renderModal();
         } catch (e) {
@@ -1715,23 +1896,24 @@
     arr.sort((a, b) => customOrder(a.s) - customOrder(b.s) || a.idx - b.idx);
     const ordered = arr.map((x) => x.s);
     if (!state.ascending) ordered.reverse();
-    const selected = ordered.filter((s) => ids.has(str(s.bookSourceUrl)));
-    const rest = ordered.filter((s) => !ids.has(str(s.bookSourceUrl)));
+    const selected = ordered.filter((s) => ids.has(sourceUrlOf(s)));
+    const rest = ordered.filter((s) => !ids.has(sourceUrlOf(s)));
     const next = toTop ? [...selected, ...rest] : [...rest, ...selected];
     const total = next.length;
+    const uKey = urlKey();
     const changed = [];
     next.forEach((s, i) => {
       const order = state.ascending ? i + 1 : total - i;
       if (customOrder(s) !== order) {
         const copy = clone(s);
         copy.customOrder = order;
-        const idx = state.sources.findIndex((x) => str(x.bookSourceUrl) === str(copy.bookSourceUrl));
+        const idx = state.sources.findIndex((x) => sourceUrlOf(x) === str(copy[uKey]));
         if (idx >= 0) state.sources[idx] = copy;
         changed.push(copy);
       }
     });
     if (changed.length) {
-      api('saveBookSources', { method: 'POST', body: changed }).catch((e) => {
+      api(saveSourcesEndpoint(), { method: 'POST', body: changed }).catch((e) => {
         toast(localizeMessage(e && e.message, 'Không lưu được thứ tự.'));
         loadSources();
       });
@@ -1739,7 +1921,7 @@
   }
 
   async function toggleSourceFlag(url, path, value) {
-    const idx = state.sources.findIndex((s) => str(s.bookSourceUrl) === url);
+    const idx = state.sources.findIndex((s) => sourceUrlOf(s) === url);
     if (idx < 0) return;
     const prev = state.sources[idx];
     const copy = clone(prev);
@@ -1747,10 +1929,10 @@
     state.sources[idx] = copy;
     renderView();
     try {
-      await api('saveBookSource', { method: 'POST', body: copy });
+      await api(saveSourceEndpoint(), { method: 'POST', body: copy });
     } catch (e) {
       toast(localizeMessage(e && e.message, 'Không lưu được nguồn'));
-      const curIdx = state.sources.findIndex((s) => str(s.bookSourceUrl) === url);
+      const curIdx = state.sources.findIndex((s) => sourceUrlOf(s) === url);
       if (curIdx >= 0) state.sources[curIdx] = prev;
       renderView();
     }
@@ -1759,7 +1941,7 @@
   async function updateBatch(urls, updater, successMsg) {
     const changed = [];
     for (const url of urls) {
-      const idx = state.sources.findIndex((s) => str(s.bookSourceUrl) === url);
+      const idx = state.sources.findIndex((s) => sourceUrlOf(s) === url);
       if (idx < 0) continue;
       const prev = state.sources[idx];
       const copy = clone(prev);
@@ -1772,7 +1954,7 @@
     if (!changed.length) return false;
     renderView();
     try {
-      await api('saveBookSources', { method: 'POST', body: changed });
+      await api(saveSourcesEndpoint(), { method: 'POST', body: changed });
       if (successMsg) toast(successMsg);
       return true;
     } catch (e) {
@@ -1787,6 +1969,20 @@
   }
 
   function openSelectionMenu(anchorEl) {
+    if (isRss()) {
+      openMenu(anchorEl, [
+        { label: 'Chọn tất cả', onSelect: () => selectAllVisible() },
+        { label: 'Đảo ngược lựa chọn', onSelect: () => invertSelection() },
+        { sep: true },
+        { label: 'Bật', onSelect: () => selectionToggle('enabled', true) },
+        { label: 'Tắt đã chọn', onSelect: () => selectionToggle('enabled', false) },
+        { label: 'Thêm vào nhóm', onSelect: () => askGroupForSelection(true) },
+        { label: 'Xóa khỏi nhóm', onSelect: () => askGroupForSelection(false) },
+        { label: 'Xuất', onSelect: () => exportSourcesJson(true) },
+        { label: 'Chọn vùng', onSelect: () => expandSelectionInterval() },
+      ]);
+      return;
+    }
     openMenu(anchorEl, [
       { label: 'Chọn tất cả', onSelect: () => selectAllVisible() },
       { label: 'Đảo ngược lựa chọn', onSelect: () => invertSelection() },
@@ -1806,16 +2002,52 @@
     ]);
   }
 
+  function exportSourcesJson(onlySelected) {
+    let items = getVisibleItems();
+    if (onlySelected && state.selected.size) items = items.filter((s) => state.selected.has(sourceUrlOf(s)));
+    try {
+      const blob = new Blob([JSON.stringify(items.map(clone), null, 4)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = isRss() ? 'exportRssSource.json' : 'exportBookSource.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast(`Đã xuất ${items.length} nguồn.`);
+    } catch (_) {
+      toast('Không xuất được nguồn.');
+    }
+  }
+
+  function expandSelectionInterval() {
+    const items = getVisibleItems();
+    const indices = [];
+    items.forEach((s, idx) => {
+      if (state.selected.has(sourceUrlOf(s))) indices.push(idx);
+    });
+    if (!indices.length) return;
+    let min = indices[0];
+    let max = indices[0];
+    for (const i of indices) {
+      if (i < min) min = i;
+      if (i > max) max = i;
+    }
+    for (let i = min; i <= max; i++) state.selected.add(sourceUrlOf(items[i]));
+    renderView();
+  }
+
   function selectAllVisible() {
     const items = getVisibleItems();
-    for (const s of items) state.selected.add(str(s.bookSourceUrl));
+    for (const s of items) state.selected.add(sourceUrlOf(s));
     renderView();
   }
 
   function invertSelection() {
     const items = getVisibleItems();
     for (const s of items) {
-      const url = str(s.bookSourceUrl);
+      const url = sourceUrlOf(s);
       if (state.selected.has(url)) state.selected.delete(url);
       else state.selected.add(url);
     }
@@ -1848,15 +2080,16 @@
       onConfirm: (value) => {
         const group = str(value).trim();
         if (!group) return;
+        const gKey = groupKey();
         updateBatch(urls, (copy) => {
-          const groups = splitGroups(copy.bookSourceGroup);
+          const groups = splitGroups(copy[gKey]);
           if (add) {
             if (!groups.includes(group)) groups.push(group);
-            copy.bookSourceGroup = joinGroups(groups);
+            copy[gKey] = joinGroups(groups);
           } else {
             const next = groups.filter((g) => g !== group);
-            if (next.length) copy.bookSourceGroup = joinGroups(next);
-            else delete copy.bookSourceGroup;
+            if (next.length) copy[gKey] = joinGroups(next);
+            else delete copy[gKey];
           }
         }).then((ok) => {
           if (ok) state.selected.clear();
@@ -1887,7 +2120,7 @@
         if (from > to) [from, to] = [to, from];
         const items = getVisibleItems();
         for (let i = Math.max(1, from); i <= Math.min(items.length, to); i++) {
-          state.selected.add(str(items[i - 1].bookSourceUrl));
+          state.selected.add(sourceUrlOf(items[i - 1]));
         }
         renderView();
       },
@@ -1924,11 +2157,11 @@
         });
       },
     });
-    if (isHttpUrl(s.bookSourceUrl)) {
+    if (isHttpUrl(sourceUrlOf(s))) {
       items.push({
         label: 'Trang nguồn',
         onSelect: () => {
-          const w = window.open(str(s.bookSourceUrl), '_blank', 'noopener');
+          const w = window.open(sourceUrlOf(s), '_blank', 'noopener');
           if (!w) toast('Không mở được trang nguồn.');
         },
       });
@@ -1940,7 +2173,7 @@
     items.push({
       label: 'Xóa',
       danger: true,
-      onSelect: () => confirmDeleteSources([url], str(s.bookSourceName) || url),
+      onSelect: () => confirmDeleteSources([url], sourceNameOf(s) || url),
     });
     if (hasExploreUrl(s)) {
       const enabledExplore = srcExplore(s);
@@ -1953,20 +2186,22 @@
   }
 
   function confirmDeleteSources(urls, label) {
+    const rss = isRss();
     openDialog({
-      title: 'Xóa nguồn sách',
-      text: urls.length > 1 ? `Xóa ${urls.length} nguồn đã chọn?` : `Xóa "${label}"?`,
+      title: rss ? 'Xóa' : 'Xóa nguồn sách',
+      text: urls.length > 1 ? `Xóa ${urls.length} nguồn đã chọn?` : rss ? 'Bạn có chắc muốn xóa?' : `Xóa "${label}"?`,
       confirmText: 'Xóa',
       cancelText: 'Hủy',
       danger: true,
       onConfirm: async () => {
         try {
-          await api('deleteBookSources', {
+          const uKey = urlKey();
+          await api(deleteSourcesEndpoint(), {
             method: 'POST',
-            body: urls.map((u) => ({ bookSourceUrl: u })),
+            body: urls.map((u) => ({ [uKey]: u })),
           });
           const set = new Set(urls);
-          state.sources = state.sources.filter((s) => !set.has(str(s.bookSourceUrl)));
+          state.sources = state.sources.filter((s) => !set.has(sourceUrlOf(s)));
           for (const u of urls) state.selected.delete(u);
           toast(urls.length > 1 ? `Đã xóa ${urls.length} nguồn.` : 'Đã xóa nguồn.');
           renderView();
@@ -1979,6 +2214,45 @@
   }
 
   function openListMenu(anchorEl) {
+    if (isRss()) {
+      const filterItem = (label, key) => ({
+        label,
+        selected: (key === null ? state.filterKey == null : state.filterKey === key),
+        onSelect: () => {
+          state.filterKey = key;
+          renderView();
+        },
+      });
+      const groups = allGroups();
+      openMenu(
+        anchorEl,
+        [
+          { label: 'Quản lý nhóm', onSelect: () => showSheet({ type: 'groupManage' }) },
+          { label: 'Nhập trực tuyến', onSelect: () => showSheet({ type: 'importOnline', url: '', loading: false, error: '' }) },
+          { label: 'Nhập cục bộ', onSelect: () => pickLocalFile() },
+          {
+            label: 'Nhập quy tắc mặc định',
+            onSelect: () =>
+              openDialog({
+                title: 'Nhập quy tắc mặc định',
+                text: 'Giao diện Web chưa hỗ trợ nhập quy tắc mặc định.',
+                confirmText: 'Đóng',
+                cancelText: null,
+              }),
+          },
+          { sep: true },
+          filterItem('Tất cả', null),
+          filterItem('Đã bật', '@enabled'),
+          filterItem('Đã tắt', '@disabled'),
+          filterItem('Yêu cầu đăng nhập', '@login'),
+          filterItem('Chưa nhóm', '@noGroup'),
+          ...(groups.length ? [{ sep: true }] : []),
+          ...groups.map((g) => filterItem(g, `group:${g}`)),
+        ],
+        'Nguồn RSS'
+      );
+      return;
+    }
     openMenu(
       anchorEl,
       [
@@ -2327,15 +2601,42 @@
     return out;
   }
 
+  function parseRssSortExamples(source) {
+    const raw = str(source.sortUrl).trim();
+    const out = [];
+    if (raw && !/^<js>/i.test(raw) && !/^@js:/i.test(raw)) {
+      for (const part of raw.split(/(?:&&|\n)+/)) {
+        const line = part.trim();
+        if (!line) continue;
+        const idx = line.indexOf('::');
+        if (idx < 0) continue;
+        const title = line.slice(0, idx).trim();
+        const url = line.slice(idx + 2).trim();
+        if (url) out.push({ label: title || url, target: 'sort', value: url });
+      }
+    }
+    if (!out.length) {
+      const url = sourceUrlOf(source);
+      if (url) out.push({ label: url, target: 'sort', value: url });
+    }
+    return out;
+  }
+
   function buildDebugExamples(source) {
     if (!source) return [];
     const examples = [];
-    const configured = getPath(source, 'ruleSearch.checkKeyWord').trim();
-    const keyword = configured || 'Của tôi';
-    examples.push({ label: keyword, target: 'search', value: keyword });
-    examples.push({ label: 'Hệ thống', target: 'search', value: 'Hệ thống' });
-    for (const kind of parseExploreKinds(source.exploreUrl)) {
-      examples.push({ label: kind.title, target: 'explore', value: kind.url });
+    if (isRss()) {
+      examples.push({ label: 'Của tôi', target: 'search', value: 'Của tôi' });
+      examples.push({ label: 'Hệ thống', target: 'search', value: 'Hệ thống' });
+      for (const ex of parseRssSortExamples(source)) examples.push(ex);
+    } else {
+      const configured = getPath(source, 'ruleSearch.checkKeyWord').trim();
+      const keyword = configured || 'Của tôi';
+      examples.push({ label: keyword, target: 'search', value: keyword });
+      examples.push({ label: 'Hệ thống', target: 'search', value: 'Hệ thống' });
+      for (const kind of parseExploreKinds(source.exploreUrl)) {
+        examples.push({ label: kind.title, target: 'explore', value: kind.url });
+      }
     }
     const seen = new Set();
     return examples.filter((ex) => {
@@ -2349,14 +2650,14 @@
   function openDebugView(url, source, returnTo) {
     const src = source || findSource(url);
     if (!src) {
-      toast('Chưa lấy được nguồn sách');
+      toast(isRss() ? 'Chưa lấy được nguồn đăng ký' : 'Chưa lấy được nguồn sách');
       return;
     }
     closeDebugSocket();
     const examples = buildDebugExamples(src);
     state.debug = {
-      sourceUrl: str(src.bookSourceUrl),
-      sourceName: str(src.bookSourceName) || str(src.bookSourceUrl),
+      sourceUrl: sourceUrlOf(src),
+      sourceName: sourceNameOf(src) || sourceUrlOf(src),
       target: 'search',
       query: examples.length ? examples[0].value : '',
       filter: 'all',
@@ -2390,6 +2691,10 @@
   }
 
   function buildDebugKey(target, query) {
+    if (isRss()) {
+      if (target === 'sort') return `Phân loại::${query}`;
+      return query;
+    }
     if (target === 'explore') return `Khám phá::${query}`;
     if (target === 'info') return query;
     if (target === 'toc') return `++${query.replace(/^\+\+/, '')}`;
@@ -2416,11 +2721,40 @@
     return entry.kind || classifyDebugEntry(entry.message);
   }
 
+  function debugEntryMatches(filter, entry) {
+    const kind = debugEntryKind(entry);
+    if (isRss()) {
+      if (filter === 'all') return true;
+      if (filter === 'messages') return kind === 'message' || kind === 'completed';
+      if (filter === 'sources') return kind === 'source';
+      if (filter === 'errors') return kind === 'error';
+      return true;
+    }
+    return filter === 'all' || kind === filter;
+  }
+
+  function debugFilterItems() {
+    if (isRss()) {
+      return [
+        ['all', 'Tất cả'],
+        ['messages', 'Quá trình'],
+        ['sources', 'Phản hồi'],
+        ['errors', 'Lỗi'],
+      ];
+    }
+    return [
+      ['all', 'Tất cả'],
+      ['message', 'Tin nhắn'],
+      ['source', 'Nguồn'],
+      ['error', 'Lỗi'],
+    ];
+  }
+
   function renderDebugLogArea() {
     const wrap = appEl ? appEl.querySelector('#srcDebugLogWrap') : null;
     if (!wrap || !state.debug) return;
     const d = state.debug;
-    const items = d.entries.filter((e) => d.filter === 'all' || debugEntryKind(e) === d.filter);
+    const items = d.entries.filter((e) => debugEntryMatches(d.filter, e));
     if (!items.length) {
       const text = d.running ? 'Đang chờ log gỡ lỗi…' : 'Nhập nội dung và bắt đầu gỡ lỗi';
       wrap.innerHTML = `<div class="src-debug-empty">${text}</div>`;
@@ -2449,26 +2783,27 @@
     const d = state.debug;
     if (!d) return '';
     const tdef = debugTarget(d.target);
-    const targetChips = DEBUG_TARGETS.map(
+    const targetChips = currentDebugTargets().map(
       ([id, label]) =>
         `<button type="button" class="src-chip${d.target === id ? ' selected' : ''}" data-act="debug-target" data-target="${id}">${esc(label)}</button>`
     ).join('');
-    const examplesHtml = d.examples.length
+    const exampleList = isRss()
+      ? d.examples
+          .map((ex, idx) => ({ ex, idx }))
+          .filter((x) => x.ex.target === d.target)
+          .slice(0, 8)
+      : d.examples.map((ex, idx) => ({ ex, idx }));
+    const examplesHtml = exampleList.length
       ? `<div class="src-chip-row nowrap">` +
-        d.examples
+        exampleList
           .map(
-            (ex, idx) =>
+            ({ ex, idx }) =>
               `<button type="button" class="src-chip${d.target === ex.target && d.query === ex.value ? ' selected' : ''}" data-act="debug-example" data-index="${idx}">${esc(ex.label)}</button>`
           )
           .join('') +
         `</div>`
       : '';
-    const filters = [
-      ['all', 'Tất cả'],
-      ['message', 'Tin nhắn'],
-      ['source', 'Nguồn'],
-      ['error', 'Lỗi'],
-    ]
+    const filters = debugFilterItems()
       .map(
         ([key, label]) =>
           `<button type="button" class="src-chip${d.filter === key ? ' selected' : ''}" data-act="debug-filter" data-filter="${key}">${esc(label)}</button>`
@@ -2477,7 +2812,7 @@
     const status = debugStatusText(d);
     const fab = d.running
       ? `<button type="button" class="src-fab small" data-act="debug-stop" aria-label="Dừng">${icon('stop')}</button>`
-      : `<button type="button" class="src-fab small" data-act="debug-start" aria-label="Bắt đầu">${icon('play')}</button>`;
+      : `<button type="button" class="src-fab small" data-act="debug-start" aria-label="${isRss() ? 'Bắt đầu gỡ lỗi' : 'Bắt đầu'}">${icon('play')}</button>`;
     return (
       `<div class="src-view">` +
       `<header class="src-topbar">` +
@@ -2507,7 +2842,7 @@
     if (!d) return;
     const query = d.query.trim();
     if (!d.sourceUrl) {
-      toast('Chưa lấy được nguồn sách');
+      toast(isRss() ? 'Chưa lấy được nguồn đăng ký' : 'Chưa lấy được nguồn sách');
       return;
     }
     if (!query) {
@@ -2524,7 +2859,7 @@
     const srv = deriveServer();
     let ws;
     try {
-      ws = new WebSocket(new URL('bookSourceDebug', srv.wsBase).href);
+      ws = new WebSocket(new URL(isRss() ? 'rssSourceDebug' : 'bookSourceDebug', srv.wsBase).href);
     } catch (_) {
       d.running = false;
       d.status = 'failed';
@@ -2552,7 +2887,7 @@
         // keep running
       }
       renderDebugLogArea();
-      if (d.filter === 'all' || d.filter === entry.kind) {
+      if (d.filter === 'all' || debugEntryMatches(d.filter, entry)) {
         const scroller = appEl.querySelector('#srcDebugScroll');
         if (scroller) scroller.scrollTop = scroller.scrollHeight;
       }
@@ -2604,7 +2939,7 @@
       const wrap = appEl.querySelector('#srcDebugLogWrap');
       if (wrap) {
         const d = state.debug;
-        const items = d.entries.filter((e) => d.filter === 'all' || debugEntryKind(e) === d.filter);
+        const items = d.entries.filter((e) => debugEntryMatches(d.filter, e));
         if (!items.length) {
           wrap.innerHTML = `<div class="src-debug-empty">${d.running ? 'Đang chờ log gỡ lỗi…' : 'Nhập nội dung và bắt đầu gỡ lỗi'}</div>`;
         } else {
@@ -2671,6 +3006,7 @@
     const el = findAction(ev.target);
     if (!el) return;
     if (Date.now() < suppressClickUntil) {
+      suppressClickUntil = 0;
       ev.preventDefault();
       return;
     }
@@ -2731,8 +3067,11 @@
     }
     if (act === 'select-type') {
       const val = Number(el.dataset.value);
+      const which = el.dataset.which === 'style' ? 'style' : 'type';
       if (state.edit && Number.isFinite(val)) {
-        state.edit.draft.bookSourceType = val;
+        if (which === 'style' && isRss()) state.edit.draft.articleStyle = val;
+        else if (!isRss()) state.edit.draft.bookSourceType = val;
+        else state.edit.draft.type = val;
         state.edit.dirty = isEditDirty();
       }
       closeModal();
@@ -2768,9 +3107,9 @@
         if (m.type === 'importOnline') content = await fetchText(text);
         const list = await parseImportSources(content);
         if (!list.length) throw new Error('Định dạng sai');
-        await api('saveBookSources', { method: 'POST', body: list });
+        await api(saveSourcesEndpoint(), { method: 'POST', body: list });
         closeModal();
-        toast(`Đã nhập ${list.length} nguồn sách.`);
+        toast(`Đã nhập ${list.length} ${isRss() ? 'nguồn RSS' : 'nguồn sách'}.`);
         await loadSources();
       } catch (e) {
         m.loading = false;
@@ -2840,9 +3179,9 @@
     }
     if (act === 'selection-all') {
       const items = getVisibleItems();
-      const allSelected = items.length && items.every((s) => state.selected.has(str(s.bookSourceUrl)));
+      const allSelected = items.length && items.every((s) => state.selected.has(sourceUrlOf(s)));
       if (allSelected) state.selected.clear();
-      else for (const s of items) state.selected.add(str(s.bookSourceUrl));
+      else for (const s of items) state.selected.add(sourceUrlOf(s));
       renderView();
       return;
     }
@@ -2872,6 +3211,12 @@
       openEdit(el.dataset.url || '');
       return;
     }
+    if (act === 'delete-source') {
+      const url = el.dataset.url || '';
+      const s = findSource(url);
+      if (s) confirmDeleteSources([url], sourceNameOf(s) || url);
+      return;
+    }
     if (act === 'item-menu') {
       openItemMenu(el, el.dataset.url || '');
       return;
@@ -2891,7 +3236,11 @@
       return;
     }
     if (act === 'edit-type') {
-      showSheet({ type: 'typeSelect' });
+      showSheet({ type: 'typeSelect', which: 'type' });
+      return;
+    }
+    if (act === 'edit-style') {
+      showSheet({ type: 'typeSelect', which: 'style' });
       return;
     }
     if (act === 'edit-field') {
@@ -3063,51 +3412,58 @@
   function openEditMenu(anchorEl) {
     const ed = state.edit;
     if (!ed) return;
+    const debugHref = () => openDebugView(ed.originalUrl || sourceUrlOf(ed.draft), buildSourceForSave(), 'edit');
+    const clearCookie = () => {
+      openDialog({
+        title: 'Xóa cookie',
+        text: 'Giao diện Web chưa hỗ trợ xóa cookie của nguồn.',
+        confirmText: 'Đóng',
+        cancelText: null,
+      });
+    };
+    const autoComplete = () => {
+      ed.autoComplete = !ed.autoComplete;
+      toast(ed.autoComplete ? 'Đã bật tự động hoàn thành.' : 'Đã tắt tự động hoàn thành.');
+    };
+    const help = () => {
+      try {
+        const url = new URL('../help/index.html#ruleHelp', location.href).href;
+        window.open(url, '_blank', 'noopener');
+      } catch (_) {
+        window.open('../help/index.html#ruleHelp', '_blank', 'noopener');
+      }
+    };
+    if (isRss()) {
+      openMenu(
+        anchorEl,
+        [
+          { label: 'Đăng nhập', onSelect: () => saveEdit('login') },
+          { label: 'Tự động hoàn thành', selected: !!ed.autoComplete, onSelect: autoComplete },
+          { label: 'Sao chép nguồn', onSelect: () => copyEditSource() },
+          { label: 'Dán nguồn', onSelect: () => pasteIntoEdit() },
+          { label: 'Đặt biến nguồn', onSelect: () => saveEdit('variable') },
+          { label: 'Chia sẻ chuỗi', onSelect: () => shareEditSource() },
+          { label: 'Xóa cookie', onSelect: clearCookie },
+          { label: 'Nhật ký', onSelect: debugHref },
+          { label: 'Trợ giúp', onSelect: help },
+        ],
+        'Menu'
+      );
+      return;
+    }
     openMenu(
       anchorEl,
       [
         { label: 'Đăng nhập', onSelect: () => saveEdit('login') },
         { label: 'Tìm kiếm', onSelect: () => saveEdit('search') },
-        {
-          label: 'Xóa cookie',
-          onSelect: () => {
-            openDialog({
-              title: 'Xóa cookie',
-              text: 'Giao diện Web chưa hỗ trợ xóa cookie của nguồn.',
-              confirmText: 'Đóng',
-              cancelText: null,
-            });
-          },
-        },
-        {
-          label: 'Tự động hoàn thành',
-          selected: !!ed.autoComplete,
-          onSelect: () => {
-            ed.autoComplete = !ed.autoComplete;
-            toast(ed.autoComplete ? 'Đã bật tự động hoàn thành.' : 'Đã tắt tự động hoàn thành.');
-          },
-        },
+        { label: 'Xóa cookie', onSelect: clearCookie },
+        { label: 'Tự động hoàn thành', selected: !!ed.autoComplete, onSelect: autoComplete },
         { label: 'Sao chép nguồn', onSelect: () => copyEditSource() },
         { label: 'Dán nguồn', onSelect: () => pasteIntoEdit() },
         { label: 'Đặt biến nguồn', onSelect: () => saveEdit('variable') },
         { label: 'Chia sẻ chuỗi', onSelect: () => shareEditSource() },
-        {
-          label: 'Nhật ký',
-          onSelect: () => {
-            openDebugView(ed.originalUrl || getPath(ed.draft, 'bookSourceUrl'), buildSourceForSave(), 'edit');
-          },
-        },
-        {
-          label: 'Trợ giúp',
-          onSelect: () => {
-            try {
-              const url = new URL('../help/index.html#ruleHelp', location.href).href;
-              window.open(url, '_blank', 'noopener');
-            } catch (_) {
-              window.open('../help/index.html#ruleHelp', '_blank', 'noopener');
-            }
-          },
-        },
+        { label: 'Nhật ký', onSelect: debugHref },
+        { label: 'Trợ giúp', onSelect: help },
         { label: 'JSON gốc', onSelect: () => openRawJson() },
       ],
       'Menu'
@@ -3201,9 +3557,9 @@
           const content = await fetchText(text);
           const list = await parseImportSources(content);
           if (!list.length) throw new Error('Định dạng sai');
-          await api('saveBookSources', { method: 'POST', body: list });
+          await api(saveSourcesEndpoint(), { method: 'POST', body: list });
           closeModal();
-          toast(`Đã nhập ${list.length} nguồn sách.`);
+          toast(`Đã nhập ${list.length} ${isRss() ? 'nguồn RSS' : 'nguồn sách'}.`);
           await loadSources();
         } catch (e) {
           m.loading = false;
@@ -3223,12 +3579,13 @@
     const url = card.dataset.url || '';
     const startX = ev.clientX;
     const startY = ev.clientY;
+    let longPressFired = false;
     if (longPress) clearTimeout(longPress);
     longPress = setTimeout(() => {
       longPress = null;
       if (!state.selected.size && url) {
+        longPressFired = true;
         state.selected.add(url);
-        suppressClickUntil = Date.now() + 600;
         renderView();
       }
     }, 650);
@@ -3252,6 +3609,7 @@
     const onUp = () => {
       if (longPress) clearTimeout(longPress);
       longPress = null;
+      if (longPressFired) suppressClickUntil = Date.now() + 150;
       cleanup();
     };
     const onCancel = (e) => cancel(e);
@@ -3274,14 +3632,15 @@
     overlayEl.style.setProperty('--src-top', `${top}px`);
   }
 
-  function mountOverlay() {
+  function mountOverlay(mode) {
     if (overlayEl) return;
+    state.mode = mode || routeMode() || 'book';
     captureRelayTokenFromHash();
     const overlay = document.createElement('div');
     overlay.className = 'src-overlay';
     overlay.id = 'srcOverlay';
     overlay.setAttribute('role', 'application');
-    overlay.setAttribute('aria-label', 'Nguồn sách');
+    overlay.setAttribute('aria-label', isRss() ? 'Nguồn RSS' : 'Nguồn sách');
     overlay.innerHTML =
       `<div class="src-app" id="srcApp"></div>` +
       `<div class="src-layer" id="srcLayer"></div>` +
@@ -3353,7 +3712,8 @@
   }
 
   function waitAndMount() {
-    if (!isRouteActive()) {
+    const mode = routeMode();
+    if (!mode) {
       routeTimer = null;
       return;
     }
@@ -3364,11 +3724,15 @@
       return;
     }
     routeTimer = null;
-    mountOverlay();
+    mountOverlay(mode);
   }
 
   function syncRoute() {
-    if (isRouteActive()) {
+    const mode = routeMode();
+    if (mode) {
+      if (overlayEl && state.mode !== mode) {
+        unmountOverlay();
+      }
       if (!overlayEl && !routeTimer) {
         // When the hash already matches on initial load, Vue may still be mounting.
         waitAndMount();
