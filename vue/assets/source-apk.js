@@ -845,7 +845,7 @@
     selected: new Set(),
     sort: 'default',
     ascending: true,
-    groupByDomain: true,
+    groupByDomain: false,
     modal: null,
     edit: null,
     debug: null,
@@ -1280,13 +1280,12 @@
     const selectionMode = state.selected.size > 0;
     let topbar;
     if (selectionMode) {
+      const totalVisible = getVisibleItems().length;
       topbar =
         `<header class="src-topbar">` +
         `<button type="button" class="src-icon-btn" data-act="selection-clear" aria-label="Đóng">${icon('close')}</button>` +
-        `<div class="src-topbar-titles"><h1>${state.selected.size} đã chọn</h1></div>` +
-        `<div class="src-topbar-actions">` +
-        `<button type="button" class="src-icon-btn" data-act="selection-menu" aria-label="Chọn tất cả">${icon('more')}</button>` +
-        `</div></header>`;
+        `<div class="src-topbar-titles"><h1>Đã chọn ${state.selected.size}/${totalVisible}</h1><div class="src-topbar-subtitle">${esc(filterLabel())}</div></div>` +
+        `<div class="src-topbar-actions"></div></header>`;
     } else if (state.searchMode) {
       topbar =
         `<header class="src-topbar src-searchbar">` +
@@ -1306,8 +1305,10 @@
     }
     const selectionBar = selectionMode
       ? `<div class="src-selection-bar">` +
-        `<button type="button" class="src-text-btn" data-act="selection-all">Chọn tất cả</button>` +
-        `<button type="button" class="src-text-btn filled danger" data-act="selection-delete">Xóa</button>` +
+        `<button type="button" class="src-icon-btn" data-act="selection-all" aria-label="Chọn tất cả">${icon('checkAll')}</button>` +
+        `<button type="button" class="src-icon-btn" data-act="selection-invert" aria-label="Đảo ngược lựa chọn">${icon('refresh')}</button>` +
+        `<button type="button" class="src-icon-btn" data-act="selection-delete" aria-label="Xóa">${icon('delete')}</button>` +
+        `<button type="button" class="src-icon-btn" data-act="selection-menu" aria-label="Menu khác">${icon('more')}</button>` +
         `</div>`
       : '';
     return (
@@ -1971,9 +1972,6 @@
   function openSelectionMenu(anchorEl) {
     if (isRss()) {
       openMenu(anchorEl, [
-        { label: 'Chọn tất cả', onSelect: () => selectAllVisible() },
-        { label: 'Đảo ngược lựa chọn', onSelect: () => invertSelection() },
-        { sep: true },
         { label: 'Bật', onSelect: () => selectionToggle('enabled', true) },
         { label: 'Tắt đã chọn', onSelect: () => selectionToggle('enabled', false) },
         { label: 'Thêm vào nhóm', onSelect: () => askGroupForSelection(true) },
@@ -1984,21 +1982,17 @@
       return;
     }
     openMenu(anchorEl, [
-      { label: 'Chọn tất cả', onSelect: () => selectAllVisible() },
-      { label: 'Đảo ngược lựa chọn', onSelect: () => invertSelection() },
-      { sep: true },
       { label: 'Bật đã chọn', onSelect: () => selectionToggle('enabled', true) },
       { label: 'Tắt đã chọn', onSelect: () => selectionToggle('enabled', false) },
       { label: 'Bật Khám phá', onSelect: () => selectionToggle('enabledExplore', true) },
       { label: 'Tắt Khám phá', onSelect: () => selectionToggle('enabledExplore', false) },
-      { sep: true },
       { label: 'Thêm vào nhóm', onSelect: () => askGroupForSelection(true) },
       { label: 'Xóa khỏi nhóm', onSelect: () => askGroupForSelection(false) },
       { label: 'Vùng chọn lên đầu', onSelect: () => moveToEdge(selectionUrls(), true) },
       { label: 'Vùng chọn xuống cuối', onSelect: () => moveToEdge(selectionUrls(), false) },
       { label: 'Chọn vùng', onSelect: () => askSelectRange() },
-      { sep: true },
       { label: 'Kiểm tra nguồn sách', onSelect: () => openHealthStartSheet(selectionUrls()) },
+      { label: 'Xuất', onSelect: () => exportSourcesJson(true) },
     ]);
   }
 
@@ -3185,6 +3179,10 @@
       renderView();
       return;
     }
+    if (act === 'selection-invert') {
+      invertSelection();
+      return;
+    }
     if (act === 'selection-delete') {
       const urls = selectionUrls();
       if (urls.length) confirmDeleteSources(urls, `${urls.length} nguồn`);
@@ -3196,8 +3194,6 @@
         if (state.selected.has(url)) state.selected.delete(url);
         else state.selected.add(url);
         renderView();
-      } else {
-        openEdit(url);
       }
       return;
     }
@@ -3588,7 +3584,7 @@
         state.selected.add(url);
         renderView();
       }
-    }, 650);
+    }, 4000);
     const cancel = (e) => {
       if (e && (e.clientX || e.clientY)) {
         const dx = Math.abs(e.clientX - startX);
@@ -3669,7 +3665,7 @@
     state.selected = new Set();
     state.sort = 'default';
     state.ascending = true;
-    state.groupByDomain = true;
+    state.groupByDomain = false;
     state.modal = null;
     state.edit = null;
     state.debug = null;
