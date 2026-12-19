@@ -13,4 +13,4 @@
 
 ## Nhóm và thay thế
 Escape ký tự đặc biệt khi cần khớp ký tự thật. Phân biệt greedy và lazy (`*?`, `+?`). Các lookahead/lookbehind tạo điều kiện mà không nhất thiết tiêu thụ ký tự; khả năng hỗ trợ phụ thuộc engine.
-Trong chuỗi JSON/JS, dấu gạch chéo ngược thường cần escape thêm một lần. Thử cả trường hợp khớp và không khớp; tránh mẫu lặp lồng nhau trênnội dung chương dài.
+Trong chuỗi JSON/JS, dấu gạch chéo ngược thường cần escape thêm một lần. Thử cả trường hợp khớp và không khớp; tránh mẫu lặp lồng nhau trên nội dung chương dài.

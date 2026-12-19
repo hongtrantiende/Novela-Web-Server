@@ -1,7 +1,7 @@
 # Quy tắc nguồn sách
 
 ## Các phần của nguồn
-`bookSourceUrl` nhận diện nguồn; `bookSourceName` là tên hiển thị. `searchUrl` nhận từ khóa/trang. `exploreUrl` khai báo danh mục. Các nhóm `ruleSearch`, `ruleExplore`, `ruleBookInfo`, `ruleToc`, `ruleContent` lần lượt xử lý tìm kiếm, khám phá, chi tiết, mục lục vànội dung chương.
+`bookSourceUrl` nhận diện nguồn; `bookSourceName` là tên hiển thị. `searchUrl` nhận từ khóa/trang. `exploreUrl` khai báo danh mục. Các nhóm `ruleSearch`, `ruleExplore`, `ruleBookInfo`, `ruleToc`, `ruleContent` lần lượt xử lý tìm kiếm, khám phá, chi tiết, mục lục và nội dung chương.
 
 ## Cách viết
 Chọn đúng bộ phân tích cho dữ liệu HTML, JSONPath, XPath hoặc JS mà nguồn trả về. Không đổi tên khóa JSON của giao thức khi dịch nhãn giao diện. URL tương đối được giải theo URL cơ sở. Giữ encoding, phương thức, body và header đúng yêu cầu của trang.
@@ -11,13 +11,13 @@ Chọn đúng bộ phân tích cho dữ liệu HTML, JSONPath, XPath hoặc JS m
 2. Trích danh sách và URL truyện ổn định.
 3. Kiểm tra tên/tác giả, giới thiệu và URL mục lục.
 4. Giữ thứ tự chương, URL, cờ VIP/đã mua và phân trang mục lục.
-5. Kiểm tranội dung chương, ảnh và trang tiếp theo nếu có.
+5. Kiểm tra nội dung chương, ảnh và trang tiếp theo nếu có.
 
 ## Biến và đăng nhập
 Các token mẫu như `{{key}}` và `{{page}}` thuộc quy tắc URL; `@js:` hoặc khối `<js>` chạy trong engine của app. Dùng trạng thái nguồn/đăng nhập có sẵn, tránh ghi bí mật vào log hoặc nguồn xuất.
 
 ## Kiểm thử
-Thử trang 1/2, truyện đã hoàn thành/đang cập nhật và nguồn cần đăng nhập. Khi website đổi cấu trúc, sửa quy tắc theo phản hồi thực. Không đặt một đoạnnội dung chương giả làm fallback cho lỗi tải.
+Thử trang 1/2, truyện đã hoàn thành/đang cập nhật và nguồn cần đăng nhập. Khi website đổi cấu trúc, sửa quy tắc theo phản hồi thực. Không đặt một đoạn nội dung chương giả làm fallback cho lỗi tải.
 
 ## Ví dụ và chữ ký API
 

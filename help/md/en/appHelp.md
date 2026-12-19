@@ -1,54 +1,56 @@
-# Legado guide
+# Novela guide
 
 ## Getting started
-Legado reads local files and fetches content according to source rules. It does not include a built-in book library. Import TXT/EPUB files or add compatible sources.
-
-## Sources and Discovery
-Import sources from files or links in source management. Enable only sources you use. A source needs Discovery rules to appear in Discover. A listing-only or ranking source may not provide readable content; choose a source with working details, contents and chapter rules.
-Source validation is a test, not proof that every book is unavailable. Check the original site, sign in on the phone, retry or switch sources when necessary.
+Novela is a reading and content aggregation tool: the app does not include a built-in book library. Import TXT/EPUB files or add compatible book sources to search, discover and read.
 
 ## LAN Web Service
 1. Enable Web Service in the phone app.
-2. Open the displayed address in a PC browser on the same network.
-3. Read added books in Library. In Discover, choose a source/category or search the selected source.
-4. Open details and choose **Add to library** or **Add and read**.
-5. Wait for **Synced** before switching devices. Reading to chapter 5 in the browser resumes chapter 5 when you return to the phone.
-The phone service must remain running and reachable. Stale requests cannot overwrite newer progress. During an outage, keep the tab open to retry; there is no durable offline queue after closing the browser. Some interactive source filters must be set in the app. Grid/list selection is saved in the browser.
+2. Open the address shown by the app in a browser on a device on the same LAN, or use the hosted web UI with `?server=http://<phone-ip>:1122/`.
+3. Main web sections: **Bookshelf**, **Discover**, **Book sources**, **RSS sources** and **Help**.
+4. Open a story's details in Discover to add it to the shelf or add and read immediately; wait for the sync status before switching devices.
+5. Reading progress is shared between the app and browser through the phone database. Stale requests cannot overwrite newer progress.
+
+The phone must stay running and reachable. During an outage, keep the tab open to retry; there is no durable offline queue after closing the browser. Some interactive source filters must be set in the phone app. The web UI supports grid/list layouts, remembers choices in the browser and reflects connection status.
+
+## Web appearance and settings
+- The **Settings** button (gear icon) at the top right opens the **Appearance** panel.
+- Choose **System**, **Light**, **Dark**, **OLED black**, **Paper**, **Soft gray** or **E-ink**; choose Current/Flat/Compact flat layout; pick an accent tone or customize colors.
+- Interface language follows the device system language (Vietnamese, Chinese, English; other languages fall back to Vietnamese). There is no separate language selector in the settings panel anymore.
+- **E-ink** provides high-contrast black and white with motion and shadows removed. Hardware/full refresh remains controlled by the browser and e-ink device.
+
+## Bookshelf
+- View added books, search by title/author, switch grid or list layout and resume from saved progress.
+- Manage book groups and their order, add a book by URL when the source supports it, and use the book menu for details and other actions.
+- Re-adding a book already on the shelf preserves its source and existing progress.
+
+## Discover
+- Choose an enabled source with Discovery, filter by **Content type** (novel, manga, audio, video), choose **Category group** and **Genres**, or search by title.
+- Listing-only or ranking sources may not provide readable content; prefer sources with working details, contents and chapter rules.
+- Sources requiring sign-in, CAPTCHA, DASH/MPD or custom DRM may need the phone app.
+
+## Book and RSS sources
+- Import sources from files/links, create or edit sources, enable/disable, filter by group, multi-select and reorder.
+- Green dot: Discovery exists and is enabled. Red dot: Discovery exists but is disabled. Key icon: sign-in configuration is present.
+- WebSocket source debugging and source health checks are useful quick tests, but results are only a guide. Open a real story to verify before relying on changes.
+- Sign in on the phone. Do not share cookies, passwords or tokens when exporting sources.
+
+## Reading text, manga and media
+- The web reader provides contents, chapter search, font/size, line/paragraph spacing, page width and suitable scroll/page modes.
+- Manga is shown page by page; audio/video provide playback, seeking and episode selection when the browser supports the codec. Manga progress stores a page index; audio/video store time and are shared with the app.
+- VIP/purchased labels come from the source. Reading rights depend on the source and signed-in account; failed loads are not replaced with fabricated content.
+- The web reader supports a subset of content types; if a browser cannot handle a codec or book type, open it in the phone app.
 
 ## Local files and WebDAV
-Import TXT/EPUB from the library menu or open files with the app. Grant access to a subfolder such as `Documents/Books`. For an empty TXT contents list, try another chapter rule. For garbled text, check encoding; UTF-8 is recommended. Use your own server/account for WebDAV books.
-WebDAV backup and the WebDAV book library are separate features. Check a backup before deleting data or restoring over existing data.
+- Import TXT/EPUB from the app library menu or open files with Novela. Grant access to a shared-storage subfolder such as `Documents/Books`.
+- If TXT contents are empty, try another chapter rule; for garbled text, check encoding and prefer UTF-8.
+- WebDAV books and WebDAV backup are separate features. Verify a backup before deleting data or restoring over existing data.
 
-## Reading and the library
-Tap a book to read; long-press for details, metadata, groups and removal. Use contents to navigate chapters and book search to locate text. Choose a TTF/OTF font and adjust size, lines, paragraphs and width for your screen.
-VIP/purchased labels come from the source. Reading rights depend on that source and the signed-in account. Failed chapter loads are not replaced with fabricated content.
-
-## Progress and translation
-LAN synchronization uses the phone database; WebDAV is not required when the PC reads through that phone. Cloud synchronization is configured separately. If translation/replacement changes the text between readers, the chapter remains shared but the character offset may be approximate.
-Vietnamese/Chinese/English interface language is independent of Chinese-to-Vietnamese content translation.
-
-## Rules and tools
-Replacement rules modify text; paragraph rules process a chapter when enabled for the book. Test on one book before applying changes broadly. Read the relevant guide before changing JS, XPath, regex, TTS or scheduled tasks.
+## Progress, translation and rules
+- LAN synchronization uses the phone database; WebDAV is not required when reading through that phone. Cloud sync is configured separately.
+- Chinese-to-Vietnamese content translation follows the app default; the web settings panel no longer has a separate toggle. If different translations/replacements change offsets between readers, the chapter is still shared but character positions may be approximate.
+- Replacement rules modify text; paragraph rules process a whole chapter when enabled for a book. Test on one book before applying broadly. Read the matching guide before editing JS, XPath, regex, TTS or scheduled tasks.
 
 ## Troubleshooting
-Keep the source name, book URL, chapter and error for diagnosis. Reduce concurrency if search slows the phone. Check connectivity, folder access and the original site first. Back up before upgrading, editing sources or restoring.
-
-
-## Web Service downloads, exports and e-ink
-Open **Downloads**, choose a library book and enter a chapter range (starting at 1), or download the whole book. Chapters are cached on the phone and are available to its native reader. Tasks show progress, cancellation and retry. Leaving the page keeps tasks running; keep the app and Web Service active.
-
-**Export TXT / Export EPUB** uses the phone's exporter and downloads missing chapters first. A source error or unavailable entitlement blocks export instead of creating a complete-looking file with missing content. Choose **Download file** when ready to save it on the browser device. Temporary files expire after one hour or earlier when task history is pruned; save them promptly. TXT is text only without separate image folders; EPUB uses native packaging. Web exports do not automatically upload to WebDAV.
-
-Under **Settings → Download settings**, set chapters to prefetch (0–100; 0 disables web prefetch) and chapter interval (0–60000 ms). The chapter count is shared with the phone. The interval applies to uncached reading, prefetch and bulk downloads through Web Service. Source-specific limits still apply. A multi-page chapter can make multiple HTTP requests. Cached reads do not wait for the interval.
-
-Choose **E-ink** under Appearance for black-and-white colors, high contrast, no motion/shadows and no continuous chapter scrolling. Use previous/next chapter buttons or arrow keys. The mode applies across Library, Discover, reader, uploads and help. Hardware/full refresh remains controlled by the browser and e-ink device.
-
-## Manga, audio and video in Web Service
-
-In Discovery, use **Content type** to filter novel, manga, audio or video sources. Category groups use compact dropdowns with internal scrolling. Add an item to the library, then open it to read manga pages or play audio/video with seeking and episode selection. Manga progress stores a page index; audio/video store milliseconds in the app database.
-
-Direct media and HLS require browser codec support. Sources requiring login, CAPTCHA, DASH/MPD or custom DRM may need the phone. Source filters with custom JS actions remain in the app. Web downloads support text books and manga; manga exports use EPUB with images. Larger cover images avoid enlarging tiny thumbnails; sharpness still depends on the source image.
-
-## Manga downloads and export on the web
-
-Chapter download and EPUB export support both text books and manga in the library. Manga has Download / Export actions on its card and reader. A manga chapter is counted as cached only when all images are present and valid. EPUB export downloads missing chapters/images first and reports a failure for missing pages. TXT is for text; use EPUB to keep manga images. Discovery uses Category group and Genres dropdowns; descriptions preserve line breaks and paragraphs.
+- Keep the source name, story URL, chapter and error for diagnosis.
+- Reduce concurrency if search slows the phone; check connectivity, folder permissions and the original site.
+- Check the phone Web Service and retry; back up data before upgrading, editing sources or restoring.

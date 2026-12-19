@@ -1,3 +1,10 @@
+## 3.26.34.153 · 19/12/2026
+
+- Thiết kế lại phần Trợ giúp: giao diện theo nhóm chủ đề, tìm kiếm, mục lục trong bài, điều hướng trước/sau, sao chép mã, thanh bên thích ứng điện thoại và hỗ trợ tối/E-ink.
+- Cập nhật toàn bộ tài liệu Trợ giúp theo Novela hiện tại: bỏ tính năng tải/xuất, gửi sách, máy chủ và dịch; ghi rõ cài đặt chỉ còn Giao diện, ngôn ngữ theo hệ thống.
+- Nút cài đặt thanh trên đổi thành biểu tượng bánh răng, bảng cài đặt chỉ còn Giao diện.
+- Bổ sung gỡ lỗi/kiểm tra sức khỏe nguồn và ổn định đồng bộ tiến độ hai chiều.
+
 ## 3.26.34.150 · 18/12/2026
 
 - Web Service mới dùng NanoHTTPD và giao diện Vue: Giá sách, Đọc truyện, Khám phá, Nguồn sách, Nguồn RSS, Tải và xuất, Gửi sách, Trợ giúp.

@@ -1,8 +1,31 @@
-# 源规则帮助
+# 书源规则
 
-* [阅读3.0(Legado)规则说明](https://mgz0227.github.io/The-tutorial-of-Legado/)　
-* [书源帮助文档](https://mgz0227.github.io/The-tutorial-of-Legado/Rule/source.html)　
-* [订阅源帮助文档](https://mgz0227.github.io/The-tutorial-of-Legado/Rule/rss.html)　
+## 书源结构
+`bookSourceUrl` 用于标识书源，`bookSourceName` 为显示名称。`searchUrl` 接收关键词/页码参数，`exploreUrl` 定义发现分类。`ruleSearch`、`ruleExplore`、`ruleBookInfo`、`ruleToc`、`ruleContent` 分别处理搜索、发现、详情、目录和正文。
+
+## 规则写法
+根据返回数据选择 HTML、JSONPath、XPath 或 JS 解析器。翻译界面标签时不要修改协议 JSON 键名。相对 URL 按基础 URL 解析。保持页面要求的编码、请求方法、请求体和请求头。
+
+## 提取流程
+1. 检查请求 URL 和原始响应。
+2. 提取稳定的书籍列表与书籍 URL。
+3. 检查书名/作者、简介和目录 URL。
+4. 保留章节顺序、URL、VIP/已购买标记和目录分页。
+5. 检查正文、图片和后续页。
+
+## 变量与登录
+`{{key}}`、`{{page}}` 等占位符属于 URL 规则；`@js:` 和 `<js>` 块在应用引擎中执行。复用书源/登录状态，避免将密钥写入日志或导出的书源。
+
+## 测试
+测试第 1/2 页、连载/完结作品和需要登录的书源。网站改版后按实际响应调整规则。不要用伪造正文作为加载失败的兜底。
+
+## 示例与 API 签名
+
+函数名、键名、示例数据和语法沿用来源参考。
+
+## 详细参考
+
+* 兼容规则语法参考：[规则说明](https://mgz0227.github.io/The-tutorial-of-Legado/) · [书源规则](https://mgz0227.github.io/The-tutorial-of-Legado/Rule/source.html) · [订阅源规则](https://mgz0227.github.io/The-tutorial-of-Legado/Rule/rss.html)（外部文档，语法与 Novela 兼容）
 * 辅助键盘❓中可插入URL参数模板,打开帮助,js教程,正则教程,选择文件
 * 规则标志, {{......}}内使用规则必须有明显的规则标志,没有规则标志当作js执行
 ```

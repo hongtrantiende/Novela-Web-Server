@@ -31,18 +31,15 @@
       nav.append(a);
     }
     const details=document.createElement('details');details.className='standalone-settings';
-    const summary=document.createElement('summary');summary.className='service-settings-button';summary.dataset.i18nLabel='Cài đặt';summary.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14M7 3v4m6 1v4m-6 1v4" /></svg><span data-i18n="Cài đặt"></span>';
+    const summary=document.createElement('summary');summary.className='service-settings-button';summary.dataset.i18nLabel='Cài đặt';
+    summary.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg><span data-i18n="Cài đặt"></span>';
     const panel=document.createElement('div');panel.className='service-settings';
-    const langLabel=document.createElement('label');langLabel.className='setting-inline';langLabel.innerHTML='<span data-i18n="Ngôn ngữ"></span>';
-    const lang=document.createElement('select');lang.setAttribute('aria-label',ui.t('Ngôn ngữ'));
-    for(const [value,text] of [['vi','Tiếng Việt'],['zh','中文'],['en','English']]){const o=document.createElement('option');o.value=value;o.textContent=text;lang.append(o);}
-    lang.value=ui.language;lang.onchange=()=>ui.setLanguage(lang.value);langLabel.append(lang);
-    const themeLabel=document.createElement('label');themeLabel.className='setting-inline';themeLabel.innerHTML='<span data-i18n="Giao diện"></span>';
-    const theme=document.createElement('select');theme.setAttribute('aria-label',ui.t('Giao diện'));
+    const heading=document.createElement('h2');heading.dataset.i18n='Giao diện';heading.textContent=ui.t('Giao diện');panel.append(heading);
+    const themeLabel=document.createElement('label');themeLabel.className='setting-inline';themeLabel.innerHTML='<span data-i18n="Chế độ"></span>';
+    const theme=document.createElement('select');theme.setAttribute('aria-label',ui.t('Chế độ'));
     for(const[value,text]of Object.entries(options)){const o=document.createElement('option');o.value=value;o.dataset.i18n=text;o.textContent=ui.t(text);theme.append(o);}
     theme.value=chosen;theme.onchange=()=>{chosen=theme.value;localStorage.setItem('legado_ui_theme_v1',chosen);apply();};themeLabel.append(theme);
-    panel.append(langLabel,themeLabel);details.append(summary,panel);header.append(brand,nav,details);slot.replaceWith(header);ui.apply();
-    addEventListener('legado-language-change',()=>{lang.value=ui.language;ui.apply();});
+    panel.append(themeLabel);details.append(summary,panel);header.append(brand,nav,details);slot.replaceWith(header);ui.apply();
     document.addEventListener('click',e=>{if(!details.contains(e.target))details.open=false;});
     document.addEventListener('keydown',e=>{if(e.key==='Escape')details.open=false;});
   });

@@ -1,8 +1,20 @@
-# 订阅源规则帮助
+# 订阅源规则
 
-* [阅读3.0(Legado)规则说明](https://mgz0227.github.io/The-tutorial-of-Legado/)　
-* [书源帮助文档](https://mgz0227.github.io/The-tutorial-of-Legado/Rule/source.html)　
-* [订阅源帮助文档](https://mgz0227.github.io/The-tutorial-of-Legado/Rule/rss.html)　
+定义源地址、文章列表、标题、链接、更新时间和正文内容。XML 订阅、HTML 页面和 JSON 需要使用对应解析器。
+
+- 文章 URL 必须指向实际内容，而不只是列表页。
+- 分页和过滤应保留稳定标识，避免重复。
+- HTML 正文中的图片/链接路径需按基础 URL 解析。
+- 分别测试旧文章和新文章；如需要请测试登录模式。
+- 请求头、Cookie 和额外处理可参考 JS/书源 URL 帮助。下方示例保留协议语法。
+
+## 示例与 API 签名
+
+函数名、键名、示例数据和语法沿用来源参考。
+
+## 详细参考
+
+* 兼容规则语法参考：[规则说明](https://mgz0227.github.io/The-tutorial-of-Legado/) · [书源规则](https://mgz0227.github.io/The-tutorial-of-Legado/Rule/source.html) · [订阅源规则](https://mgz0227.github.io/The-tutorial-of-Legado/Rule/rss.html)（外部文档，语法与 Novela 兼容）
 * 辅助键盘❓中可插入URL参数模板,打开帮助,js教程,正则教程,选择文件
 * 规则标志, {{......}}内使用规则必须有明显的规则标志,没有规则标志当作js执行
 ```

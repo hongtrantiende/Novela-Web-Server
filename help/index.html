@@ -1,6 +1,67 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Novela · Help</title><link rel="stylesheet" href="css/github-markdown-light.min.css"><link rel="stylesheet" href="css/highlight.min.css"><link rel="stylesheet" href="../assets/web-theme.css">
-<script src="../assets/web-i18n.js"></script><script src="../assets/web-theme.js"></script><script src="js/require.js" data-main="js/main" defer></script>
-<style>.help-page { display:grid; grid-template-columns:240px minmax(0,1fr); gap:28px; max-width:1200px; padding:28px clamp(16px,4vw,48px) 56px; margin:auto; }.help-sidebar { align-self:start; position:sticky; top:88px; max-height:calc(100dvh - 112px); overflow:auto; }.help-sidebar h1 { font-size:20px; margin:0 0 16px; }.help-sidebar input { width:100%; padding:10px; border:var(--border-ui); border-radius:8px; background:var(--surface); color:var(--ink); font:inherit; margin-bottom:12px; }.help-sidebar nav { display:grid; gap:2px; }.help-sidebar a { color:var(--muted); padding:8px 10px; text-decoration:none; border-radius:7px; font-size:13px; line-height:1.6; overflow-wrap:anywhere; }.help-sidebar a[aria-current=page] { color:var(--accent); background:var(--accent-soft); }.help-error { padding:24px; border:var(--border-ui); border-radius:10px; }@media(max-width:700px){.help-page{grid-template-columns:1fr;gap:20px;}.help-sidebar{position:static;max-height:none;}.help-sidebar nav{display:flex;overflow:auto;max-height:130px;flex-wrap:wrap;}.help-sidebar a{white-space:normal;}.help-sidebar h1{font-size:24px;}}</style>
-</head><body><div id="web-service-header"></div><main class="help-page"><aside class="help-sidebar"><h1 data-i18n="Trợ giúp">Trợ giúp</h1><input id="help-search" type="search" data-i18n-placeholder="Tìm trợ giúp" data-i18n-label="Tìm trợ giúp"><nav id="help-topics" aria-label="Topics"></nav></aside><article id="mdviewer" class="markdown-body" aria-live="polite"></article></main></body></html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Novela · Trợ giúp</title>
+  <link rel="icon" href="../favicon.ico">
+  <link rel="stylesheet" href="css/highlight.min.css">
+  <link rel="stylesheet" href="../assets/web-theme.css">
+  <link rel="stylesheet" href="css/help.css">
+  <script src="../assets/web-i18n.js"></script>
+  <script src="../assets/web-theme.js"></script>
+  <script src="js/require.js" data-main="js/main" defer></script>
+</head>
+<body>
+  <div id="web-service-header"></div>
+  <div class="help-backdrop" id="help-backdrop" hidden></div>
+  <main class="help-page">
+    <header class="help-hero">
+      <div class="help-hero-copy">
+        <span class="help-eyebrow">NOVELA WEB</span>
+        <h1 data-i18n="Trợ giúp">Trợ giúp</h1>
+        <p class="help-lead" data-help="lead"></p>
+      </div>
+      <label class="help-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <input id="help-search" type="search" data-i18n-placeholder="Tìm trợ giúp" data-i18n-label="Tìm trợ giúp" autocomplete="off" spellcheck="false">
+      </label>
+    </header>
+
+    <div class="help-layout">
+      <aside class="help-sidebar" id="help-sidebar">
+        <div class="help-sidebar-head">
+          <span data-help="topics"></span>
+          <button type="button" class="help-sidebar-close" id="help-sidebar-close" data-help-label="close" aria-label="Đóng">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+          </button>
+        </div>
+        <nav id="help-topics" aria-label="Topics"></nav>
+        <p class="help-nav-empty" id="help-nav-empty" hidden data-help="empty"></p>
+      </aside>
+
+      <section class="help-content">
+        <div class="help-mobilebar">
+          <button type="button" class="help-menu-btn" id="help-menu-btn" aria-expanded="false" aria-controls="help-sidebar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+            <span data-help="topics"></span>
+          </button>
+          <span class="help-topic-current" id="help-topic-current"></span>
+        </div>
+
+        <article class="help-article">
+          <div class="help-article-meta" id="help-article-meta"></div>
+          <nav class="help-toc" id="help-toc" hidden></nav>
+          <div id="mdviewer" class="markdown-body" aria-live="polite"></div>
+          <div class="help-error" id="help-error" hidden>
+            <p data-help="error"></p>
+            <button type="button" id="help-retry" data-help="retry"></button>
+          </div>
+          <nav class="help-pager" id="help-pager"></nav>
+        </article>
+      </section>
+    </div>
+  </main>
+  <noscript><p class="help-noscript">Novela help requires JavaScript.</p></noscript>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Gỡ lỗi nguồn
 
-Nhập từ khóa để kiểm tra tìm kiếm; dùng tiền tố/địa chỉ theo ví dụ gốc để chuyển sang Khám phá, chi tiết, mục lục hoặcnội dung chương.
+Nhập từ khóa để kiểm tra tìm kiếm; dùng tiền tố/địa chỉ theo ví dụ gốc để chuyển sang Khám phá, chi tiết, mục lục hoặc nội dung chương.
 
 1. Kiểm tra phản hồi mạng trước khi sửa bộ chọn.
 2. Xác nhận URL, số phần tử và các trường được trích, không chỉ thông báo thành công.

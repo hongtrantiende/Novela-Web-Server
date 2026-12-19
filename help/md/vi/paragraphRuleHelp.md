@@ -1,6 +1,6 @@
 # Quy tắc xử lý đoạn
 
-Quy tắc đoạn xử lý toàn chương sau khi phân tíchnội dung chương. Bật riêng cho sách trong trình quản lý quy tắc đoạn; không tự áp dụng cho mọi sách. Dùng với TXT vànội dung chương nguồn; không áp dụng cho EPUB.
+Quy tắc đoạn xử lý toàn chương sau khi phân tích nội dung chương. Bật riêng cho sách trong trình quản lý quy tắc đoạn; không tự áp dụng cho mọi sách. Dùng với TXT và nội dung chương nguồn; không áp dụng cho EPUB.
 
 Định nghĩa entry point theo ví dụ. Đối tượng `ctx` cung cấp văn bản/ngữ cảnh chương và biến hỗ trợ. Kết quả có thể là chuỗi, mảng đoạn hoặc bảng thay thế đoạn theo giao thức hiện có. Giữ đúng kiểu và chỉ số; không trộn chuỗi JSON với đối tượng JavaScript.
 Lưu/đọc biến bằng API được cung cấp. Sau khi đổi quy tắc, làm mới chương hiện tại để kiểm tra. Luôn thử cả chương ngắn/dài và trường hợp không khớp.

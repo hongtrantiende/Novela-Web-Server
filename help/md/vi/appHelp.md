@@ -1,54 +1,56 @@
-# Hướng dẫn Legado
+# Hướng dẫn Novela
 
 ## Bắt đầu
-Legado đọc tệp và lấy nội dung theo quy tắc nguồn. Ứng dụng không kèm sẵn một thư viện truyện. Bạn có thể nhập TXT/EPUB hoặc thêm nguồn tương thích.
-
-## Nguồn và Khám phá
-Nhập nguồn từ tệp hoặc liên kết trong trình quản lý nguồn. Chỉ bật những nguồn cần dùng. Nguồn có quy tắc Khám phá mới xuất hiện ở trang Khám phá. Một nguồn chỉ liệt kê hoặc xếp hạng có thể không cung cấp nội dung để đọc; hãy chọn nguồn có quy tắc chi tiết, mục lục và nội dung chương phù hợp.
-Kiểm tra nguồn chỉ là phép thử: kết quả lỗi chưa đủ để kết luận mọi truyện trong nguồn đều hỏng. Nếu truyện lỗi, kiểm tra trang gốc, đăng nhập trong app, thử lại hoặc đổi nguồn.
+Novela là công cụ đọc và tổng hợp nội dung: ứng dụng không kèm sẵn thư viện truyện. Bạn có thể nhập sách TXT/EPUB hoặc thêm nguồn sách tương thích để tìm kiếm, khám phá và đọc.
 
 ## Web Service trong mạng LAN
 1. Bật Web Service trong ứng dụng trên điện thoại.
-2. Mở địa chỉ ứng dụng hiển thị bằng browser trên PC trong cùng mạng.
-3. Dùng Giá sách để đọc sách đã thêm. Dùng Khám phá để chọn nguồn/danh mục hoặc tìm theo tên trong nguồn.
-4. Mở chi tiết rồi chọn **Thêm vào kệ** hoặc **Thêm vào kệ và đọc**.
-5. Chờ trạng thái **Đã đồng bộ** trước khi chuyển thiết bị. Browser đọc tới chương 5 thì khi quay lại điện thoại, reader tiếp tục chương 5.
-Web Service cần điện thoại vẫn chạy và có thể kết nối. Request cũ không ghi đè tiến trình mới. Khi mất mạng, giữ tab để thử lại; chưa có hàng đợi offline bền vững sau khi đóng browser. Một số bộ lọc tương tác của nguồn cần chọn trong app. Giao diện web hỗ trợ lưới/danh sách và ghi nhớ lựa chọn trên browser.
+2. Mở địa chỉ ứng dụng hiển thị bằng trình duyệt trên thiết bị cùng mạng LAN, hoặc dùng giao diện web đã triển khai với tham số `?server=http://<ip-điện-thoại>:1122/`.
+3. Các mục chính của web: **Giá sách**, **Khám phá**, **Nguồn sách**, **Nguồn RSS** và **Trợ giúp**.
+4. Mở chi tiết truyện trong Khám phá để thêm vào kệ hoặc thêm và đọc ngay; chờ trạng thái đồng bộ trước khi chuyển thiết bị.
+5. Tiến trình đọc được lưu giữa ứng dụng và trình duyệt qua database trên điện thoại. Request cũ không ghi đè tiến trình mới.
+
+Web Service cần điện thoại vẫn chạy và kết nối được. Khi mất mạng, giữ tab để thử lại; chưa có hàng đợi offline bền vững sau khi đóng trình duyệt. Một số bộ lọc tương tác của nguồn cần chọn trong ứng dụng điện thoại. Giao diện web hỗ trợ lưới/danh sách, lưu lựa chọn trên trình duyệt và tự động đồng bộ trạng thái kết nối.
+
+## Giao diện và cài đặt web
+- Nút **Cài đặt** (biểu tượng bánh răng) ở góc trên bên phải mở bảng **Giao diện**.
+- Chọn chế độ **Theo hệ thống**, **Sáng**, **Tối**, **Đen OLED**, **Giấy ngà**, **Xám dịu** hoặc **E-ink**; chọn bố cục Hiện tại/Phẳng/Phẳng gọn; chọn tông màu nhấn hoặc tùy chỉnh màu.
+- Ngôn ngữ giao diện tự động theo ngôn ngữ hệ thống thiết bị (tiếng Việt, Trung, Anh; ngôn ngữ khác dùng tiếng Việt), không còn mục chọn ngôn ngữ riêng trong bảng cài đặt.
+- Chế độ **E-ink** dùng đen trắng tương phản cao, bỏ chuyển động/bóng và phù hợp cho thiết bị mực điện tử. Làm tươi màn hình vẫn do trình duyệt và thiết bị quản lý.
+
+## Giá sách
+- Xem sách đã thêm, tìm theo tên sách/tác giả, đổi kiểu lưới hoặc danh sách và tiếp tục đọc từ tiến trình đã lưu.
+- Quản lý nhóm sách, sắp xếp lại nhóm, thêm sách bằng URL nếu nguồn hỗ trợ; nhấn giữ hoặc mở menu sách để xem chi tiết và thao tác khác.
+- Khi thêm lại truyện đã có trên kệ, ứng dụng giữ nguồn và tiến trình cũ.
+
+## Khám phá
+- Chọn nguồn đang bật Khám phá, lọc theo **Loại nội dung** (tiểu thuyết, manga, âm thanh, phim), chọn **Nhóm danh mục** và **Thể loại**, hoặc tìm theo tên truyện.
+- Nguồn chỉ liệt kê/xếp hạng có thể không có nội dung đọc được; hãy chọn nguồn có quy tắc chi tiết, mục lục và nội dung chương phù hợp.
+- Nguồn cần đăng nhập, CAPTCHA, DASH/MPD hoặc DRM riêng có thể cần xử lý trong ứng dụng điện thoại.
+
+## Nguồn sách và nguồn RSS
+- Nhập nguồn từ tệp/liên kết, tạo hoặc sửa nguồn, bật/tắt, lọc theo nhóm, chọn nhiều và sắp xếp.
+- Chấm xanh: có Khám phá và đang bật; chấm đỏ: có Khám phá nhưng tắt; biểu tượng chìa khóa: nguồn có cấu hình đăng nhập.
+- Gỡ lỗi nguồn qua WebSocket và kiểm tra sức khỏe nguồn giúp thử nhanh quy tắc; kết quả chỉ mang tính tham khảo. Hãy mở truyện thật để xác nhận trước khi dùng rộng.
+- Đăng nhập nguồn trên điện thoại. Không chia sẻ cookie, mật khẩu hoặc token trong nguồn xuất ra.
+
+## Đọc truyện, manga và nội dung đa phương tiện
+- Trình đọc web có mục lục, tìm chương, phông/cỡ chữ, khoảng cách dòng/đoạn, chiều rộng trang và chế độ cuộn/lật phù hợp.
+- Manga được hiển thị theo trang; âm thanh/phim có điều khiển phát, tua và chọn tập khi trình duyệt hỗ trợ codec. Tiến trình manga lưu theo trang; âm thanh/phim lưu theo thời gian và dùng chung với ứng dụng.
+- Chương VIP hoặc đã mua giữ nhãn từ nguồn. Quyền đọc phụ thuộc nguồn và tài khoản đang đăng nhập; lỗi tải nội dung không được thay bằng nội dung giả.
+- Trình đọc web chỉ hỗ trợ một số loại nội dung; nếu trình duyệt không hỗ trợ codec hoặc loại sách, hãy mở trên điện thoại.
 
 ## Sách cục bộ và WebDAV
-Thêm TXT/EPUB từ menu kệ sách hoặc mở tệp bằng ứng dụng. Hãy cấp quyền cho thư mục con như `Documents/Books`. Nếu mục lục TXT trống, thử quy tắc mục lục khác. Nếu chữ bị lỗi, kiểm tra mã hóa, ưu tiên UTF-8. Nhập WebDAV qua màn hình sách WebDAV với máy chủ và tài khoản của bạn.
-Sao lưu WebDAV và thư viện sách WebDAV là hai chức năng khác nhau. Đừng xóa dữ liệu hoặc khôi phục đè khi chưa có bản sao lưu đã kiểm tra.
+- Thêm TXT/EPUB từ menu Giá sách trong ứng dụng hoặc mở tệp bằng Novela. Cấp quyền cho thư mục con trong vùng dùng chung như `Documents/Books`.
+- Nếu mục lục TXT trống, thử quy tắc mục lục khác; nếu chữ lỗi, kiểm tra mã hóa và ưu tiên UTF-8.
+- Sách WebDAV và sao lưu WebDAV là hai chức năng khác nhau. Kiểm tra bản sao lưu trước khi xóa dữ liệu hoặc khôi phục đè.
 
-## Đọc và quản lý kệ
-Nhấn sách để đọc; nhấn giữ để xem chi tiết, chỉnh thông tin, xóa khỏi kệ hoặc đổi nhóm. Dùng mục lục để chuyển chương, tìm kiếm trong sách để tìm nội dung. Chọn phông TTF/OTF và điều chỉnh cỡ chữ, dòng, đoạn, chiều rộng theo thiết bị.
-Chương VIP hoặc đã mua giữ nhãn từ nguồn. Quyền đọc phụ thuộc nguồn và tài khoản đang đăng nhập. Lỗi tải nội dung không được thay bằng nội dung giả.
-
-## Tiến trình và bản dịch
-Đồng bộ LAN dùng database trên điện thoại; không cần cấu hình WebDAV cho PC đọc qua chính điện thoại đó. Đồng bộ cloud là cấu hình riêng. Nếu hai bên hiển thị bản dịch/thay thế khác nhau, chương vẫn dùng chung nhưng vị trí ký tự có thể gần đúng.
-Ngôn ngữ giao diện Việt/Trung/Anh độc lập với tùy chọn dịch nội dung Trung → Việt.
-
-## Quy tắc và tiện ích
-Quy tắc thay thế xử lý văn bản; quy tắc đoạn xử lý toàn chương khi được bật cho sách. Thử trên một sách trước khi áp dụng rộng. Đọc trợ giúp tương ứng trước khi chỉnh JS, XPath, regex, TTS hoặc tác vụ tự động.
+## Tiến trình, bản dịch và quy tắc
+- Đồng bộ LAN dùng database trên điện thoại; không cần WebDAV khi đọc qua chính điện thoại đó. Đồng bộ cloud là cấu hình riêng.
+- Bản dịch nội dung Trung → Việt hoạt động theo mặc định của ứng dụng; giao diện web không còn công tắc riêng trong bảng cài đặt. Nếu hai bên hiển thị bản dịch/thay thế khác nhau, chương vẫn dùng chung nhưng vị trí ký tự có thể gần đúng.
+- Quy tắc thay thế xử lý văn bản; quy tắc đoạn xử lý toàn chương khi được bật cho sách. Thử trên một sách trước khi áp dụng rộng. Đọc trợ giúp tương ứng trước khi chỉnh JS, XPath, regex, TTS hoặc tác vụ tự động.
 
 ## Khi gặp lỗi
-Giữ thông tin tên nguồn, URL truyện, chương và thông báo lỗi để tự kiểm tra. Giảm số luồng nếu tìm kiếm làm máy chậm. Kiểm tra kết nối, quyền thư mục và trang gốc trước. Sao lưu dữ liệu trước khi nâng cấp, sửa nguồn hoặc khôi phục.
-
-
-## Tải chương, xuất sách và e-ink trên Web Service
-Trong **Tải và xuất**, chọn sách trong tủ và nhập khoảng chương (đánh số từ 1), hoặc tải toàn bộ. Chương tải được nằm trong cache trên điện thoại; mở lại sách trong app để đọc bằng cùng dữ liệu. Trang này có tiến độ, hủy và thử lại. Rời trang không hủy tác vụ; giữ app và Web Service hoạt động.
-
-**Xuất TXT / Xuất EPUB** dùng bộ xuất của điện thoại và tải những chương còn thiếu trước khi xuất. Nếu nguồn báo lỗi hoặc chưa có quyền đọc chương thì xuất bị chặn; không thay chương lỗi bằng nội dung giả. Khi hoàn tất, bấm **Tải tệp** để lưu vào máy đang mở browser. Tệp tạm hết hạn sau một giờ hoặc khi danh sách tác vụ cần dọn; hãy tải về ngay khi sẵn sàng. TXT là văn bản, không kèm thư mục ảnh rời; EPUB dùng bộ đóng gói của app. Xuất web không tự gửi tệp lên WebDAV.
-
-Trong **Cài đặt → Cài đặt tải**, chọn số chương tải trước (0–100, 0 tắt tải trước trên web) và khoảng nghỉ giữa các chương (0–60000 ms). Số chương dùng chung với cài đặt điện thoại. Khoảng nghỉ chỉ áp dụng cho Web Service, gồm đọc chương chưa có cache, tải trước và tải theo khoảng. Giới hạn riêng của nguồn vẫn áp dụng; một chương nhiều trang có thể cần nhiều yêu cầu HTTP. Chương đã cache không phải đợi giới hạn này.
-
-Trong **Cài đặt → Giao diện**, chọn **E-ink** để dùng đen trắng, chữ tương phản cao, bỏ chuyển động/bóng và tắt cuộn chương liên tục. Dùng nút chương trước/sau hoặc phím mũi tên để đọc. Chế độ này áp dụng cả giá sách, Discovery, reader, gửi sách và trợ giúp. Làm tươi phần cứng/full refresh vẫn do trình duyệt và thiết bị e-ink quản lý.
-
-## Manga, âm thanh và phim trên Web Service
-
-Trong Khám phá, chọn **Loại nội dung** để lọc nguồn tiểu thuyết, manga, âm thanh hoặc phim. Các nhóm thể loại dùng dropdown có tìm/chọn và cuộn gọn trong khung. Thêm vào kệ rồi mở để đọc manga theo trang hoặc phát âm thanh/phim với điều khiển tua và chọn tập. Tiến trình manga lưu theo trang; âm thanh/phim lưu theo mili giây và dùng chung dữ liệu với app.
-
-Web hỗ trợ tệp phát trực tiếp và HLS khi trình duyệt hỗ trợ codec. Nguồn cần đăng nhập, CAPTCHA, DASH/MPD hoặc DRM riêng có thể cần mở trên điện thoại. Các bộ lọc nguồn có action JS riêng vẫn thao tác trong app. Tải chương hỗ trợ văn bản và manga; manga xuất EPUB kèm ảnh. Bìa lớn hơn giúp tránh phóng thumbnail nhỏ; độ nét vẫn phụ thuộc ảnh nguồn.
-
-## Tải trước và xuất manga trên web
-
-Tải chương và xuất EPUB hỗ trợ cả truyện văn bản lẫn manga trong giá sách. Manga có nút Tải / Xuất ở thẻ sách và màn hình đọc. Tải một chương manga sẽ lưu đủ ảnh gốc đã xử lý bằng engine của app; bộ đếm chỉ ghi nhận chương đủ ảnh hợp lệ. Xuất EPUB tải trước các chương/ảnh còn thiếu và báo lỗi nếu thiếu trang. TXT dành cho văn bản; manga dùng EPUB để giữ ảnh. Khám phá dùng hai dropdown Nhóm danh mục và Thể loại; giới thiệu giữ xuống dòng và đoạn văn.
+- Giữ tên nguồn, URL truyện, chương và thông báo lỗi để kiểm tra.
+- Giảm số luồng nếu tìm kiếm làm máy chậm; kiểm tra kết nối, quyền thư mục và trang gốc.
+- Kiểm tra dịch vụ Web trên điện thoại rồi thử lại; sao lưu dữ liệu trước khi nâng cấp, sửa nguồn hoặc khôi phục.

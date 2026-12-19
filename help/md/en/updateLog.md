@@ -1,3 +1,10 @@
+## 3.26.34.153 · 19/12/2026
+
+- Redesigned Help: grouped topics, search, in-page contents, previous/next navigation, code copy, responsive mobile sidebar and dark/E-ink support.
+- Updated all Help docs for current Novela: removed download/export, send-book, server and translation settings; settings now contains only Appearance and language follows the system.
+- Top-bar settings button is now a gear icon and the settings panel contains only Appearance.
+- Added source debugging/health checks and stabilized two-way reading progress sync.
+
 ## 3.26.34.150 · 18/12/2026
 
 - New Web Service built with NanoHTTPD and a Vue interface: Bookshelf, Reader, Discover, Book sources, RSS sources, Downloads and export, Upload books, Help.
