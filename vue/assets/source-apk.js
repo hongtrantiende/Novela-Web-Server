@@ -3783,7 +3783,7 @@
   }
   function visible(menu) {
     var cs = getComputedStyle(menu);
-    return cs.display !== 'none' && cs.visibility !== 'hidden';
+    return cs.display !== 'none';
   }
   function position(menu) {
     if (!menu || !visible(menu)) return;

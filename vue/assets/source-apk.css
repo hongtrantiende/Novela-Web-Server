@@ -1745,3 +1745,423 @@ html.src-apk-open main.source-page {
 .detail-menu::before {
   line-height: 1.5;
 }
+
+/* Align Bookshelf and Discovery tabs with the shared APK/source-tab design system */
+.shelf-page,
+.discovery-page:not(.detail-page) {
+  max-width: 760px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding: 4px 12px 108px !important;
+}
+.shelf-topbar,
+.discover-topbar {
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 56px !important;
+  margin: 0 0 4px !important;
+  padding: 6px 0 6px 6px !important;
+}
+.shelf-title-wrap {
+  flex: 1 !important;
+  min-width: 0 !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 0 !important;
+}
+.shelf-topbar h1,
+.discover-title h1 {
+  margin: 0 !important;
+  font-size: 20px !important;
+  line-height: 1.25 !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.2px !important;
+  color: var(--ink) !important;
+}
+.shelf-count,
+.discovery-page .discover-subtitle {
+  margin-top: 1px !important;
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+  color: var(--muted) !important;
+}
+.shelf-actions,
+.discover-actions {
+  gap: 2px !important;
+}
+.shelf-icon-btn,
+.shelf-view-btn {
+  width: 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+}
+.shelf-view-btn {
+  background: transparent !important;
+}
+.shelf-view-btn:hover {
+  background: var(--hover) !important;
+}
+.explore-show-head {
+  align-items: center !important;
+  gap: 6px !important;
+  flex: 1 !important;
+  min-width: 0 !important;
+}
+.explore-show-title {
+  margin: 4px 2px 12px !important;
+  font-size: 20px !important;
+  line-height: 1.25 !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.2px !important;
+  color: var(--ink) !important;
+}
+.explore-show-topbar {
+  margin: 0 0 4px !important;
+  min-height: 56px !important;
+}
+
+/* Chips & tabs: match .src-chip */
+.shelf-chips-row,
+.discover-tabs-row {
+  gap: 7px !important;
+  margin: 0 0 10px !important;
+}
+.shelf-chips,
+.discover-tabs {
+  gap: 7px !important;
+  padding: 1px 0 !important;
+}
+.shelf-chip,
+.discovery-page .discover-tab,
+.discovery-page .discover-kind-chip,
+.discovery-page .explore-kind-chip {
+  min-height: 32px !important;
+  padding: 5px 12px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 9px !important;
+  background: transparent !important;
+  color: var(--ink) !important;
+  font-family: var(--font-ui) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+}
+.shelf-chip:hover,
+.discovery-page .discover-tab:hover,
+.discovery-page .discover-kind-chip:hover,
+.discovery-page .explore-kind-chip:hover {
+  background: var(--hover) !important;
+  color: var(--ink) !important;
+}
+.shelf-chip.active,
+.discovery-page .discover-tab.active,
+.discovery-page .discover-kind-chip.active,
+.discovery-page .explore-kind-chip.active {
+  border-color: transparent !important;
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  font-weight: 600 !important;
+}
+.discovery-page .discover-kind-chip.static,
+.discovery-page .explore-kind-chip.static {
+  opacity: 0.55 !important;
+  font-weight: 500 !important;
+}
+
+/* Search inputs */
+.shelf-search-box,
+.discovery-page .discover-searchbar input,
+.discover-sheet-search {
+  min-height: 42px !important;
+  padding: 0 12px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 21px !important;
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+}
+.shelf-search-box {
+  margin: 0 0 10px !important;
+}
+.shelf-search-box > svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+.shelf-search-box input {
+  min-height: 40px !important;
+  padding: 0 !important;
+  font-size: 15px !important;
+}
+.shelf-search-box:focus-within,
+.discovery-page .discover-searchbar input:focus,
+.discover-sheet-search:focus-within {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: -2px !important;
+}
+.discover-searchbar {
+  margin: 0 0 10px !important;
+  gap: 7px !important;
+}
+.discovery-page .discover-searchbar input {
+  height: 42px !important;
+  padding: 0 12px !important;
+  font-size: 15px !important;
+}
+.discover-sheet-search {
+  padding: 0 12px !important;
+}
+.discovery-page .discover-sheet-search .discover-sheet-input {
+  min-height: 40px !important;
+  border: 0 !important;
+  background: transparent !important;
+  outline: none !important;
+}
+
+/* Inputs: match .src-input */
+.shelf-input,
+.discover-sheet-input,
+.discovery-page .discover-sheet-input {
+  min-height: 44px !important;
+  padding: 10px 12px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 12px !important;
+  background: var(--page) !important;
+  color: var(--ink) !important;
+  font-family: var(--font-ui) !important;
+  font-size: 14px !important;
+  outline: none !important;
+}
+.shelf-input:focus,
+.discovery-page .discover-sheet-input:focus {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: -2px !important;
+}
+
+/* Cards & list rows: match .src-source-card / .src-field-card */
+.shelf-list {
+  gap: 8px !important;
+}
+.discover-source-list {
+  gap: 8px !important;
+}
+.shelf-page .shelf-book,
+.discovery-grid[data-layout=list] .discovery-book,
+.discovery-page .discover-source-row,
+.discovery-page .explore-source-card {
+  border: 1px solid color-mix(in srgb, var(--line) 42%, transparent) !important;
+  border-radius: 18px !important;
+  background: var(--surface) !important;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 5%, transparent) !important;
+  transition: background 0.12s, border-color 0.12s !important;
+}
+.shelf-page .shelf-book:hover,
+.discovery-grid[data-layout=list] .discovery-book:hover,
+.discovery-page .discover-source-row:hover,
+.discovery-page .explore-source-card:hover {
+  background: color-mix(in srgb, var(--accent) 3%, var(--surface)) !important;
+  border-color: color-mix(in srgb, var(--line) 42%, transparent) !important;
+}
+.shelf-page .shelf-book.selected {
+  border-color: var(--accent) !important;
+  background: var(--accent-soft) !important;
+}
+.discovery-page .discover-source-row.expanded,
+.discovery-page .discover-source-row.expanded:hover {
+  border-color: var(--accent) !important;
+}
+.discovery-page .discover-source-row {
+  min-height: 58px !important;
+  padding: 12px 14px !important;
+}
+.discovery-page .explore-source-card {
+  min-height: 58px !important;
+  padding: 12px 16px !important;
+  font-size: 15px !important;
+  font-weight: 650 !important;
+}
+.shelf-page .shelf-group-card {
+  border: 1px solid color-mix(in srgb, var(--line) 42%, transparent) !important;
+  border-radius: 16px !important;
+  background: var(--surface) !important;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 5%, transparent) !important;
+}
+.shelf-page .shelf-selection-bar {
+  padding: 6px 10px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 20px !important;
+  background: var(--surface) !important;
+  box-shadow: 0 8px 24px color-mix(in srgb, #000 18%, transparent) !important;
+}
+.shelf-page .shelf-busy {
+  border-radius: 12px !important;
+  background: var(--page) !important;
+}
+.shelf-page .shelf-empty,
+.discovery-page .empty-state {
+  border: 1px dashed var(--line) !important;
+  border-radius: 18px !important;
+  color: var(--muted) !important;
+}
+
+/* Buttons: match .src-text-btn / .src-option-card */
+.shelf-btn,
+.discovery-page .discover-btn {
+  min-height: 42px !important;
+  padding: 8px 16px !important;
+  border: 0 !important;
+  border-radius: 21px !important;
+  background: transparent !important;
+  color: var(--accent) !important;
+  font-family: var(--font-ui) !important;
+  font-size: 14px !important;
+  font-weight: 650 !important;
+}
+.shelf-btn:hover,
+.discovery-page .discover-btn:hover {
+  background: var(--accent-soft) !important;
+}
+.shelf-btn.primary,
+.discovery-page .discover-btn.primary {
+  border: 0 !important;
+  background: var(--accent) !important;
+  color: var(--surface) !important;
+}
+.shelf-btn.primary:hover,
+.discovery-page .discover-btn.primary:hover {
+  background: var(--accent) !important;
+  filter: brightness(1.06);
+}
+.shelf-btn.danger {
+  border: 0 !important;
+  background: transparent !important;
+}
+.shelf-btn.danger:hover {
+  background: var(--hover) !important;
+}
+.shelf-btn.danger.primary {
+  background: #c0392b !important;
+  color: #fff !important;
+}
+.shelf-page .shelf-option {
+  border: 1px solid color-mix(in srgb, var(--line) 45%, transparent) !important;
+  border-radius: 16px !important;
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  font-family: var(--font-ui) !important;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 5%, transparent) !important;
+}
+.shelf-page .shelf-option:hover {
+  background: color-mix(in srgb, var(--accent) 4%, var(--surface)) !important;
+}
+.shelf-page .shelf-option.active {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--line)) !important;
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+}
+.discovery-page .discover-sheet-layout-btn {
+  min-height: 42px !important;
+  padding: 8px 14px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 12px !important;
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  font-family: var(--font-ui) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+.discovery-page .discover-sheet-layout-btn:hover {
+  background: var(--hover) !important;
+}
+.discovery-page .discover-sheet-item {
+  min-height: 42px !important;
+  padding: 8px 10px !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: var(--ink) !important;
+  font-family: var(--font-ui) !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+}
+.discovery-page .discover-sheet-item:hover {
+  background: var(--hover) !important;
+}
+.discovery-page .discover-sheet-item.active {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  font-weight: 650 !important;
+}
+.discovery-page .discover-sheet-stepper button,
+.discovery-page .discover-stepper-btn {
+  width: 36px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: var(--page) !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+}
+.discovery-page .discover-layout-main {
+  border: 1px solid color-mix(in srgb, var(--line) 42%, transparent) !important;
+  border-radius: 16px !important;
+  background: var(--surface) !important;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 5%, transparent) !important;
+}
+.discovery-page .discover-stepper {
+  border: 1px solid color-mix(in srgb, var(--line) 42%, transparent) !important;
+  border-radius: 16px !important;
+  background: var(--surface) !important;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 5%, transparent) !important;
+}
+
+/* Sheets & dialogs: match .src-sheet / .src-dialog */
+.shelf-sheet,
+.discover-sheet {
+  border: 0 !important;
+  border-radius: 24px 24px 0 0 !important;
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  box-shadow: 0 -10px 36px color-mix(in srgb, #000 22%, transparent) !important;
+  font-family: var(--font-ui) !important;
+}
+.shelf-sheet-handle,
+.discover-sheet-handle {
+  width: 32px !important;
+  height: 4px !important;
+  margin: 10px auto 4px !important;
+  border-radius: 4px !important;
+  background: color-mix(in srgb, var(--ink) 25%, var(--surface)) !important;
+  opacity: 1 !important;
+}
+.shelf-sheet-header h2,
+.discover-sheet-head h2 {
+  font-size: 16px !important;
+  font-weight: 650 !important;
+  line-height: 1.3 !important;
+  color: var(--ink) !important;
+}
+.shelf-modal {
+  padding: 22px 20px 14px !important;
+  border: 0 !important;
+  border-radius: 24px !important;
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  box-shadow: 0 16px 48px color-mix(in srgb, #000 32%, transparent) !important;
+}
+.shelf-modal h2 {
+  font-size: 18px !important;
+  font-weight: 650 !important;
+}
+
+/* Eink stays flat and outlined like the source manager */
+:root[data-theme=eink] :is(.shelf-page .shelf-book,.discovery-grid[data-layout=list] .discovery-book,.discovery-page .discover-source-row,.discovery-page .explore-source-card,.shelf-page .shelf-group-card,.shelf-page .shelf-selection-bar,.shelf-page .shelf-option,.discovery-page .discover-layout-main,.discovery-page .discover-stepper,.shelf-modal,.shelf-sheet,.discover-sheet,.shelf-chip,.discovery-page .discover-tab,.discovery-page .discover-kind-chip,.discovery-page .explore-kind-chip,.shelf-search-box,.discovery-page .discover-searchbar input,.discover-sheet-search,.shelf-input,.discover-sheet-input,.shelf-btn,.discovery-page .discover-btn,.discovery-page .discover-sheet-layout-btn,.discovery-page .discover-sheet-item,.discovery-page .discover-sheet-stepper button) {
+  border-radius: 0 !important;
+  border-color: #000 !important;
+  box-shadow: none !important;
+}
+:root[data-theme=eink] :is(.shelf-chip.active,.discovery-page .discover-tab.active,.discovery-page .discover-kind-chip.active,.discovery-page .explore-kind-chip.active) {
+  border-color: #000 !important;
+  background: #000 !important;
+  color: #fff !important;
+}
