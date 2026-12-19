@@ -1497,3 +1497,209 @@ html.src-apk-open main.source-page {
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E") center / 18px 18px no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E") center / 18px 18px no-repeat;
 }
+
+/* Full theme sync audit for Bookshelf and Discovery surfaces */
+:root[data-theme=dark],
+:root[data-theme=oled] {
+  color-scheme: dark;
+}
+:root[data-theme=light],
+:root[data-theme=paper],
+:root[data-theme=gray],
+:root[data-theme=eink] {
+  color-scheme: light;
+}
+.shelf-btn.danger,
+.shelf-error,
+.detail-source-menu-item.danger,
+.src-menu-item.danger {
+  color: #c0392b !important;
+}
+.shelf-btn.danger {
+  border-color: color-mix(in srgb, #c0392b 35%, transparent) !important;
+  background: var(--surface) !important;
+}
+.detail-source-menu-item.danger {
+  background: transparent !important;
+  font-weight: 600 !important;
+}
+.detail-source-menu-item.danger:hover {
+  background: var(--hover) !important;
+}
+:root:is([data-theme=dark],[data-theme=oled]) :is(.shelf-btn.danger,.shelf-error,.detail-source-menu-item.danger,.src-menu-item.danger) {
+  color: #f08a80 !important;
+}
+:root:is([data-theme=dark],[data-theme=oled]) .shelf-btn.danger {
+  border-color: color-mix(in srgb, #f08a80 38%, transparent) !important;
+}
+.detail-hero-scrim {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--page) 58%, transparent) 0%, color-mix(in srgb, var(--page) 22%, transparent) 35%, var(--page) 96%) !important;
+}
+.shelf-sheet-handle,
+.discover-sheet-handle {
+  background: color-mix(in srgb, var(--line) 85%, transparent) !important;
+  opacity: 1 !important;
+}
+.shelf-group-switch-knob {
+  background: color-mix(in srgb, var(--ink) 55%, var(--surface)) !important;
+}
+.shelf-group-switch.on .shelf-group-switch-knob {
+  background: var(--surface) !important;
+}
+.shelf-sheet {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border: var(--border-ui) !important;
+  border-bottom: 0 !important;
+  border-radius: 24px 24px 0 0 !important;
+  box-shadow: 0 -12px 40px color-mix(in srgb, #000 26%, transparent) !important;
+  font-family: var(--font-ui) !important;
+}
+.shelf-sheet-backdrop,
+.shelf-modal-backdrop,
+.discover-sheet-backdrop {
+  background: color-mix(in srgb, #000 42%, transparent) !important;
+}
+.shelf-sheet-icon-btn,
+.discover-sheet-close,
+.discover-tab-more {
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: var(--ink) !important;
+  font-family: var(--font-ui) !important;
+}
+.shelf-sheet-icon-btn:hover,
+.discover-sheet-close:hover,
+.discover-tab-more:hover {
+  background: var(--hover) !important;
+}
+.discover-sheet-close {
+  width: 38px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+.discover-tab-more {
+  width: 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+.shelf-sheet-header h2,
+.discover-sheet-head h2,
+.detail-sheet-head h2,
+.detail-sheet-title {
+  color: var(--ink) !important;
+}
+.shelf-group-card {
+  border: var(--border-ui) !important;
+}
+.detail-action-card,
+.detail-stats-card,
+.detail-source-card,
+.discover-kind-chip,
+.discover-layout-main,
+.discover-stepper,
+.discover-sheet-search,
+.discover-sheet-layout-btn,
+.discover-sheet-stepper button {
+  border: var(--border-ui) !important;
+}
+.detail-action-card:hover {
+  background: var(--hover) !important;
+}
+.detail-source-card:hover {
+  background: var(--hover) !important;
+}
+.detail-source-card.current,
+.detail-source-card.current:hover {
+  background: var(--accent-soft) !important;
+}
+.discovery-page .detail-source-pin.active {
+  color: var(--accent) !important;
+}
+.detail-read-fab {
+  background: var(--accent) !important;
+  color: var(--surface) !important;
+  font-family: var(--font-ui) !important;
+  box-shadow: 0 6px 18px color-mix(in srgb, #000 24%, transparent) !important;
+}
+.detail-read-fab:hover {
+  filter: brightness(1.06);
+}
+:root[data-theme=eink] .detail-read-fab {
+  background: #000 !important;
+  color: #fff !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.shelf-menu,
+.discover-menu,
+.detail-menu {
+  border-color: color-mix(in srgb, var(--line) 55%, transparent) !important;
+}
+.detail-menu {
+  display: block !important;
+  width: auto !important;
+  min-width: 220px !important;
+  max-width: calc(100vw - 20px) !important;
+  overflow-y: auto !important;
+  padding: 8px !important;
+}
+.detail-menu::before {
+  display: block;
+  padding: 6px 10px 8px;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+  content: "Khám phá";
+}
+.detail-menu-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0 !important;
+  font-weight: 400 !important;
+}
+.detail-menu-item::before {
+  content: "";
+  flex: none;
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  margin-right: 10px;
+}
+.detail-source-filter:focus {
+  box-shadow: 0 0 0 2px var(--accent) inset;
+}
+.shelf-search-box::placeholder,
+.discover-searchbar input::placeholder,
+.discover-sheet-input::placeholder,
+.shelf-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+:root:is([data-theme=eink],[data-layout=flat],[data-layout=compact]) .shelf-sheet,
+:root:is([data-theme=eink],[data-layout=flat],[data-layout=compact]) .shelf-selection-bar,
+:root:is([data-theme=eink],[data-layout=flat],[data-layout=compact]) .detail-read-fab,
+:root:is([data-theme=eink],[data-layout=flat],[data-layout=compact]) .detail-cover-box,
+:root:is([data-theme=eink],[data-layout=flat],[data-layout=compact]) .shelf-group-card.dragging {
+  box-shadow: none !important;
+}
+:root[data-theme=eink] :is(.shelf-sheet,.shelf-modal,.detail-menu,.detail-source-popover,.detail-source-card-menu,.shelf-group-card,.detail-action-card,.detail-stats-card,.detail-source-card,.discover-kind-chip,.discover-layout-main,.discover-stepper,.discover-sheet-search,.discover-sheet-layout-btn,.discover-sheet-stepper button,.detail-source-filter,.shelf-search-box,.discover-searchbar input,.discover-sheet-input,.shelf-input,.shelf-btn,.shelf-option,.discover-btn,.discover-sheet-item) {
+  border-radius: 0 !important;
+  border-color: #000 !important;
+}
+:root:is([data-layout=flat],[data-layout=compact]) .detail-cover-box {
+  box-shadow: none !important;
+}
+:root[data-theme=dark] .shelf-checkbox,
+:root[data-theme=oled] .shelf-checkbox {
+  color-scheme: dark;
+}
+:root:is([data-theme=light],[data-theme=paper],[data-theme=gray],[data-theme=eink]) .shelf-checkbox {
+  color-scheme: light;
+}
