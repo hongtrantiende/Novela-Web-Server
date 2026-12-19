@@ -1439,3 +1439,61 @@ html.src-apk-open main.source-page {
 :root:is([data-theme=eink],[data-layout=flat],[data-layout=compact]) .src-sheet {
   box-shadow: none !important;
 }
+
+/* Match Bookshelf and Discovery overflow menus with the source manager menu */
+.shelf-menu,
+.discover-menu {
+  display: block !important;
+  width: auto !important;
+  min-width: 220px !important;
+  max-width: calc(100vw - 20px) !important;
+  overflow-y: auto !important;
+  padding: 8px !important;
+  border-color: color-mix(in srgb, var(--line) 55%, transparent) !important;
+}
+.discover-menu {
+  max-height: min(80dvh, 560px) !important;
+}
+.shelf-menu::before,
+.discover-menu::before {
+  display: block;
+  padding: 6px 10px 8px;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+  content: "Giá sách";
+}
+.discover-menu::before {
+  content: "Khám phá";
+}
+.shelf-menu-item,
+.discover-menu-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0 !important;
+  font-weight: 400 !important;
+}
+.shelf-menu-item > svg {
+  display: none !important;
+}
+.shelf-menu-item::before,
+.discover-menu-item::before {
+  content: "";
+  flex: none;
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  margin-right: 10px;
+}
+.discover-menu-item.active {
+  color: var(--ink) !important;
+  background: transparent !important;
+  font-weight: 400 !important;
+}
+.discover-menu-item.active::before {
+  background-color: var(--accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E") center / 18px 18px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E") center / 18px 18px no-repeat;
+}
