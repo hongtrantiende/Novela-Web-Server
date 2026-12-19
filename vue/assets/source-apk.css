@@ -16,7 +16,10 @@ html.src-apk-open,
 html.src-apk-open body {
   overflow: hidden !important;
 }
-html.src-apk-open main.source-page {
+/* The APK-style overlay replaces the legacy Vue source screen. Hide it on every
+   source route immediately so it cannot flash while navigating from Help or
+   while the overlay is being remounted between Book Source and RSS Source. */
+main.source-page {
   display: none !important;
 }
 
